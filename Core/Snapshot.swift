@@ -33,18 +33,17 @@ nonisolated struct Snapshot: Codable, Equatable, Sendable {
         return fresh
     }
 
-    static let fileURL: URL? = {
-        guard let group = Bundle.main.object(forInfoDictionaryKey: "StintAppGroup") as? String else { return nil }
-        return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appending(path: "snapshot.json")
-    }()
+    /// In the app's own folder. The widgets live in a sandbox that lets them read this one folder: see StintWidgets.entitlements.
+    /// An App Group would do the same, but macOS only allows one to apps signed with an Apple team.
+    static let fileURL = URL(filePath: String(cString: getpwuid(getuid()).pointee.pw_dir), directoryHint: .isDirectory)
+        .appending(path: "Library/Application Support/Stint/Widgets/snapshot.json")
 
-    static func read(from url: URL? = fileURL) -> Snapshot? {
-        guard let url, let data = try? Data(contentsOf: url) else { return nil }
+    static func read(from url: URL = fileURL) -> Snapshot? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(Snapshot.self, from: data)
     }
 
-    func write(to url: URL? = fileURL) throws {
-        guard let url else { return }
+    func write(to url: URL = fileURL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(self).write(to: url, options: .atomic)
     }

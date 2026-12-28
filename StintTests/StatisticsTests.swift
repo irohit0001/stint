@@ -117,6 +117,20 @@ struct StatisticsTests {
         #expect(next.todaySeconds == 0 && next.todaySessions == 0)
         #expect(next.week.map(\.seconds) == [10, 11, 12, 13, 14, 15, 0])
     }
+
+    @Test func widgetsReadWhatTheAppWrote() throws {
+        let folder = URL.temporaryDirectory.appending(path: "stint-widgets-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appending(path: "Widgets/snapshot.json")
+        #expect(Snapshot.read(from: file) == nil)
+        var snapshot = Snapshot()
+        snapshot.title = "Report"
+        snapshot.todaySeconds = 3000
+        try snapshot.write(to: file)
+        #expect(Snapshot.read(from: file) == snapshot)
+        // The only folder their sandbox lets them read. It's named in StintWidgets.entitlements.
+        #expect(Snapshot.fileURL.path(percentEncoded: false).hasSuffix("/Library/Application Support/Stint/Widgets/snapshot.json"))
+    }
 }
 
 struct RulesAndFormatTests {

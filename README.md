@@ -26,7 +26,7 @@ It has no account, no ads and no tracking.
 
 You need a Mac with Apple silicon and macOS 27.3 or later.
 
-1. Download the zip file from this repository's Releases page and open it.
+1. Download the zip file from the [latest release](https://github.com/irohit0001/stint/releases/latest) and open it.
 2. Drag **Stint** to your Applications folder and open it.
 3. macOS says it can't check the app. Close that message, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
@@ -184,3 +184,7 @@ open -n -g path/to/debug/Stint.app --args -dataDirectory /tmp/stint-data -snapsh
 | `StintTests` | The tests. |
 | `Config` | Version number, build settings and signing. |
 | `Images` | The photos in this file. |
+
+## License
+
+[MIT](LICENSE). You can use, change and share it, as long as you keep the copyright notice.

@@ -27,7 +27,5 @@
 	<string>Stint checks the address of the open tab during a focus session, so it can block the sites you listed.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Stint adds your finished focus sessions to a calendar you choose, and shows the day's events next to them.</string>
-	<key>StintAppGroup</key>
-	<string>$(STINT_APP_GROUP)</string>
 </dict>
 </plist>
