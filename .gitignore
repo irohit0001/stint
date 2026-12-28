@@ -1,0 +1,20 @@
+# Private to each Mac
+Config/Signing.xcconfig
+*.p12
+*.cer
+*.provisionprofile
+.env*
+
+# Build output
+build/
+DerivedData/
+*.xcresult
+*.xcarchive
+*.dSYM
+*.zip
+*.dmg
+
+# Xcode and macOS
+xcuserdata/
+*.xcuserstate
+.DS_Store

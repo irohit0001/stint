@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Asks the memory allocator to pack tightly and hand back what it doesn't use. A third less memory, same CPU. -->
+	<key>LSEnvironment</key>
+	<dict>
+		<key>MallocSpaceEfficient</key>
+		<string>1</string>
+	</dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.stint.mac</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>stint</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Stint checks the address of the open tab during a focus session, so it can block the sites you listed.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Stint adds your finished focus sessions to a calendar you choose, and shows the day's events next to them.</string>
+	<key>StintAppGroup</key>
+	<string>$(STINT_APP_GROUP)</string>
+</dict>
+</plist>

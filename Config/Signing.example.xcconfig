@@ -1,0 +1,4 @@
+// To sign with your own Apple team, copy this file to Signing.xcconfig and fill in the team ID.
+// Git ignores Signing.xcconfig, so the ID stays on your Mac.
+DEVELOPMENT_TEAM = YOURTEAMID
+CODE_SIGN_IDENTITY = Apple Development

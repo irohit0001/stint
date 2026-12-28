@@ -1,0 +1,58 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		510000000000000000000051 /* StintWidgets.appex */ = {isa = PBXBuildFile; fileRef = 510000000000000000000021; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		510000000000000000000061 = {isa = PBXContainerItemProxy; containerPortal = 510000000000000000000001; proxyType = 1; remoteGlobalIDString = 510000000000000000000011; remoteInfo = StintWidgets; };
+		510000000000000000000060 = {isa = PBXTargetDependency; target = 510000000000000000000011; targetProxy = 510000000000000000000061; };
+		510000000000000000000050 /* Embed Foundation Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (510000000000000000000051, ); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000020 /* Stint.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Stint.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		510000000000000000000021 /* StintWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StintWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		510000000000000000000022 /* StintTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StintTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		510000000000000000000040 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		510000000000000000000041 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		510000000000000000000042 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Stint-Info.plist"; sourceTree = "<group>"; };
+		510000000000000000000043 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "StintWidgets-Info.plist"; sourceTree = "<group>"; };
+		510000000000000000000044 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Stint.entitlements; sourceTree = "<group>"; };
+		510000000000000000000045 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StintWidgets.entitlements; sourceTree = "<group>"; };
+		510000000000000000000046 = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		510000000000000000000030 /* Core */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Core; sourceTree = "<group>"; };
+		510000000000000000000031 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		510000000000000000000032 /* Stint */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Stint; sourceTree = "<group>"; };
+		510000000000000000000033 /* StintWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; path = StintWidgets; sourceTree = "<group>"; };
+		510000000000000000000034 /* StintTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = StintTests; sourceTree = "<group>"; };
+		510000000000000000000002 = {isa = PBXGroup; children = (510000000000000000000046, 510000000000000000000030, 510000000000000000000031, 510000000000000000000032, 510000000000000000000033, 510000000000000000000034, 510000000000000000000004, 510000000000000000000003, ); sourceTree = "<group>"; };
+		510000000000000000000004 /* Config */ = {isa = PBXGroup; children = (510000000000000000000040, 510000000000000000000041, 510000000000000000000042, 510000000000000000000044, 510000000000000000000043, 510000000000000000000045, ); path = Config; sourceTree = "<group>"; };
+		510000000000000000000003 /* Products */ = {isa = PBXGroup; children = (510000000000000000000020, 510000000000000000000021, 510000000000000000000022, ); name = Products; sourceTree = "<group>"; };
+		510000000000000000000010 /* Stint */ = {isa = PBXNativeTarget; buildConfigurationList = 510000000000000000000091; buildPhases = (510000000000000000000070, 510000000000000000000071, 510000000000000000000072, 510000000000000000000050, ); buildRules = (); dependencies = (510000000000000000000060, ); fileSystemSynchronizedGroups = (510000000000000000000030, 510000000000000000000031, 510000000000000000000032, ); name = Stint; productName = Stint; productReference = 510000000000000000000020; productType = "com.apple.product-type.application"; };
+		510000000000000000000070 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000071 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000072 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000011 /* StintWidgets */ = {isa = PBXNativeTarget; buildConfigurationList = 510000000000000000000092; buildPhases = (510000000000000000000074, 510000000000000000000075, 510000000000000000000076, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (510000000000000000000030, 510000000000000000000031, 510000000000000000000033, ); name = StintWidgets; productName = StintWidgets; productReference = 510000000000000000000021; productType = "com.apple.product-type.app-extension"; };
+		510000000000000000000074 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000075 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000076 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000012 /* StintTests */ = {isa = PBXNativeTarget; buildConfigurationList = 510000000000000000000093; buildPhases = (510000000000000000000078, 510000000000000000000079, 51000000000000000000007A, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (510000000000000000000030, 510000000000000000000034, ); name = StintTests; productName = StintTests; productReference = 510000000000000000000022; productType = "com.apple.product-type.bundle.unit-test"; };
+		510000000000000000000078 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000079 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		51000000000000000000007A = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		510000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2730; LastUpgradeCheck = 2730; }; buildConfigurationList = 510000000000000000000090; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = 510000000000000000000002; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 510000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (510000000000000000000010, 510000000000000000000011, 510000000000000000000012, ); };
+		5100000000000000000000A0 /* Debug */ = {isa = XCBuildConfiguration; baseConfigurationReference = 510000000000000000000040; buildSettings = { }; name = Debug; };
+		5100000000000000000000A1 /* Release */ = {isa = XCBuildConfiguration; baseConfigurationReference = 510000000000000000000040; buildSettings = { }; name = Release; };
+		510000000000000000000090 = {isa = XCConfigurationList; buildConfigurations = (5100000000000000000000A0, 5100000000000000000000A1, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5100000000000000000000A2 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.stint.mac; INFOPLIST_FILE = "Config/Stint-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/Stint.entitlements; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; INFOPLIST_KEY_CFBundleDisplayName = Stint; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks"; }; name = Debug; };
+		5100000000000000000000A3 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.stint.mac; INFOPLIST_FILE = "Config/Stint-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/Stint.entitlements; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; INFOPLIST_KEY_CFBundleDisplayName = Stint; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks"; }; name = Release; };
+		510000000000000000000091 = {isa = XCConfigurationList; buildConfigurations = (5100000000000000000000A2, 5100000000000000000000A3, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5100000000000000000000A4 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.stint.mac.widgets; INFOPLIST_FILE = "Config/StintWidgets-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/StintWidgets.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Stint; SKIP_INSTALL = YES; APPLICATION_EXTENSION_API_ONLY = YES; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; }; name = Debug; };
+		5100000000000000000000A5 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.stint.mac.widgets; INFOPLIST_FILE = "Config/StintWidgets-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/StintWidgets.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Stint; SKIP_INSTALL = YES; APPLICATION_EXTENSION_API_ONLY = YES; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; }; name = Release; };
+		510000000000000000000092 = {isa = XCConfigurationList; buildConfigurations = (5100000000000000000000A4, 5100000000000000000000A5, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5100000000000000000000A6 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.stint.mac.tests; }; name = Debug; };
+		5100000000000000000000A7 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = app.stint.mac.tests; }; name = Release; };
+		510000000000000000000093 = {isa = XCConfigurationList; buildConfigurations = (5100000000000000000000A6, 5100000000000000000000A7, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 510000000000000000000001 /* Project object */;
+}
