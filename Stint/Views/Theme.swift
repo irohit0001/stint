@@ -1,0 +1,98 @@
+import AppKit
+import SwiftUI
+
+extension Palette {
+    /// A dot that keeps its colour inside menus, where symbols are drawn in one colour.
+    var dot: Image {
+        let fill = NSColor(color)
+        let image = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { @Sendable bounds in
+            fill.setFill()
+            NSBezierPath(ovalIn: bounds.insetBy(dx: 1, dy: 1)).fill()
+            return true
+        }
+        return Image(nsImage: image)
+    }
+}
+
+extension View {
+    /// Chart fills are a little darker in dark mode: at full brightness Apple's dark orange and teal
+    /// glare as large bars. With this, the starter categories pass the colour-blindness and contrast
+    /// checks against each other in both modes.
+    func chartFill(_ color: Color, _ scheme: ColorScheme) -> Color { scheme == .dark ? color.mix(with: .black, by: 0.18, in: .device) : color }
+}
+
+extension Color {
+    /// This colour as a button: deepened just enough to carry white text, or with black text if it is too light for that.
+    func asButton(_ scheme: ColorScheme) -> (fill: Color, label: Color) {
+        var values = EnvironmentValues()
+        values.colorScheme = scheme
+        let own = resolve(in: values)
+        let start = NSColor(srgbRed: CGFloat(own.red), green: CGFloat(own.green), blue: CGFloat(own.blue), alpha: 1)
+        for step in 0...5 {
+            // Richer as well as darker, because mixing in black alone turns orange brown.
+            let fill = Color(nsColor: NSColor(colorSpace: .sRGB, hue: start.hueComponent, saturation: min(1, start.saturationComponent + 0.06 * Double(step)),
+                                              brightness: start.brightnessComponent - 0.035 * Double(step), alpha: 1))
+            let tone = fill.resolve(in: values)
+            let light = 0.2126 * tone.linearRed + 0.7152 * tone.linearGreen + 0.0722 * tone.linearBlue
+            if 1.05 / (light + 0.05) >= 3 { return (fill, .white) }
+        }
+        return (self, .black)
+    }
+}
+
+/// A slim bar for a share of something. Drawn here because the system's loses its colour in inactive windows.
+struct ShareBar: View {
+    let value: Double
+    let color: Color
+
+    var body: some View {
+        GeometryReader { area in
+            Capsule().fill(color.opacity(0.18))
+            if value > 0 { Capsule().fill(color).frame(width: max(area.size.height, area.size.width * min(1, value))) }
+        }
+        .frame(height: 5)
+        .accessibilityHidden(true)
+    }
+}
+
+extension Phase {
+    func tint(_ category: Category?) -> Color { tint(category?.color) }
+}
+
+extension TimerEngine {
+    /// The colour of what the main button starts: past the end, that is the next phase.
+    func buttonTint(_ category: Category?) -> Color { (status == .overtime ? phase == .focus ? .shortBreak : .focus : phase).tint(category) }
+}
+
+/// For buttons that turn into another one when pressed. Without it, a double-click on "Start" would also press "Pause".
+func once(_ action: @escaping () -> Void) -> () -> Void {
+    {
+        if let event = NSApp.currentEvent, event.type == .leftMouseUp || event.type == .leftMouseDown, event.clickCount > 1 { return }
+        action()
+    }
+}
+
+extension EnvironmentValues {
+    /// False while the window is covered, minimised or in another space.
+    @Entry var isInSight = true
+}
+
+/// Rebuilds its content once a second while the timer counts and the window can be seen, and not at all otherwise.
+struct Ticking<Content: View>: View {
+    let engine: TimerEngine
+    @ViewBuilder let content: (Date) -> Content
+    @Environment(\.isInSight) private var isInSight
+
+    var body: some View {
+        if isInSight, engine.status == .running || engine.status == .overtime, let end = engine.endsAt {
+            // Lined up with the end, so the digits change exactly when a second is over.
+            TimelineView(.periodic(from: end - 86_400, by: 1)) { content(max($0.date, .now)) }
+        } else {
+            content(.now)
+        }
+    }
+}
+
+extension TimerEngine {
+    func clock(at now: Date) -> String { status == .overtime ? DurationFormat.over(overtime(at: now)) : DurationFormat.clock(remaining(at: now)) }
+}
