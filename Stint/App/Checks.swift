@@ -51,7 +51,17 @@ enum Checks {
         if what == "bar" {
             // Only the menu bar item, a different category with every number.
             model.focus.pick(model.history.categories.dropFirst(UserDefaults.standard.integer(forKey: "category")).first?.id)
-            return model.focus.start(.focus)
+            model.focus.start(.focus)
+            if UserDefaults.standard.bool(forKey: "open") { model.statusItem.pretend(isOpen: true) }
+            // Says where it is, for a photo.
+            Task {
+                guard let button = model.statusItem.button else { return }
+                while !Task.isCancelled {
+                    if let window = button.window, let screen = NSScreen.screens.first?.frame { NSLog("item at %.0f %.0f %.0f %.0f image %.0f", window.frame.minX, screen.maxY - window.frame.maxY, window.frame.width, window.frame.height, button.image?.size.width ?? 0) }
+                    try? await Task.sleep(for: .seconds(1))
+                }
+            }
+            return
         }
         if ["popup", "pill", "ringing"].contains(what) {
             Paths.clockOffset = -(model.settings.prefs.preset.duration(of: .focus) + (what == "ringing" ? 1 : 100))
@@ -659,6 +669,21 @@ enum Checks {
         focus.resume()
         model.statusItem.togglePanel()
 
+        // macOS highlights an open item. The black capsule on top of that would be a capsule in a capsule.
+        func hasCapsule() -> Bool? {
+            guard let image = model.statusItem.button?.image, let bits = image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)) else { return nil }
+            return (bits.colorAt(x: bits.pixelsWide / 2, y: 2 * bits.pixelsHigh / Int(image.size.height))?.alphaComponent ?? 0) > 0.5
+        }
+        let width = model.statusItem.button?.image?.size.width
+        check("The timer stands on a black capsule", hasCapsule() == true)
+        model.statusItem.pretend(isOpen: true)
+        try await Task.sleep(for: .milliseconds(300))
+        check("A click opens the card, and the capsule makes way for the highlight", model.statusItem.panelForSnapshot != nil && hasCapsule() == false)
+        check("without moving anything", model.statusItem.button?.image?.size.width == width, (width, model.statusItem.button?.image?.size.width))
+        model.statusItem.pretend(isOpen: false)
+        try await Task.sleep(for: .milliseconds(300))
+        check("Afterwards the capsule is back", model.statusItem.panelForSnapshot == nil && hasCapsule() == true)
+
         let before = model.history.sessions(focusOnly: false).count
         Paths.clockOffset = -300
         focus.start(.focus)
@@ -679,6 +704,8 @@ enum Checks {
         try await Task.sleep(for: .milliseconds(200))
         check("With the timer stopped elsewhere, it turns into the whole panel", (model.statusItem.panelForSnapshot?.frame.height ?? 0) > 300, model.statusItem.panelForSnapshot?.frame as Any)
         model.statusItem.togglePanel()
+        let highlight = 0.0319 + 0.05       // the grey that macOS shows over a black menu bar
+        check("and on the highlight", Palette.allCases.allSatisfy { TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color, on: .dark)) * 0.05 / highlight >= 4.5 && 21 / TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color, on: .light)) >= 7 })
         check("Every colour can be read on the capsule", Palette.allCases.allSatisfy { TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color)) >= 4.5 }, Palette.allCases.map { "\($0) \(TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color)))" })
     }
 

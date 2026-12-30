@@ -9,16 +9,21 @@ enum TimerCapsule {
         case symbol(String)
     }
 
+    /// What it stands on: its own black capsule, or the highlight that macOS puts behind an open item. Never both, which would look like a capsule in a capsule.
+    enum Ground { case capsule, dark, light }
+
     private static let height = 24.0
     private static let font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
 
-    static func image(_ glyph: Glyph, text: String, color: NSColor, isDimmed: Bool) -> NSImage {
+    static func image(_ glyph: Glyph, text: String, color: NSColor, isDimmed: Bool, on ground: Ground = .capsule) -> NSImage {
         let words = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color])
         // All digits are equally wide, so the capsule only changes size with their number.
         let width = text.isEmpty ? height + 4 : 8 + 14 + 6 + ceil(words.size().width) + 9
         let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { bounds in
-            NSColor.black.withAlphaComponent(0.82).setFill()
-            NSBezierPath(roundedRect: bounds, xRadius: height / 2, yRadius: height / 2).fill()
+            if ground == .capsule {
+                NSColor.black.withAlphaComponent(0.82).setFill()
+                NSBezierPath(roundedRect: bounds, xRadius: height / 2, yRadius: height / 2).fill()
+            }
             NSGraphicsContext.current?.cgContext.setAlpha(isDimmed ? 0.7 : 1)
             let box = NSRect(x: text.isEmpty ? (width - 14) / 2 : 8, y: (height - 14) / 2, width: 14, height: 14)
             switch glyph {
@@ -51,11 +56,13 @@ enum TimerCapsule {
         if isFocus { NSBezierPath(ovalIn: box.insetBy(dx: 4.75, dy: 4.75)).fill() }
     }
 
-    /// The colour as it looks in dark mode, made lighter if it would be hard to read on black.
-    static func readable(_ color: Color) -> NSColor {
-        var fixed = NSColor.white
-        NSAppearance(named: .darkAqua)?.performAsCurrentDrawingAppearance { fixed = NSColor(color).usingColorSpace(.sRGB) ?? .white }
-        for _ in 0..<8 where contrastOnBlack(fixed) < 5.5 { fixed = fixed.blended(withFraction: 0.12, of: .white) ?? fixed }
+    /// The colour as it looks in dark mode, made lighter if it would be hard to read on black. On a light ground, the other way round.
+    /// A highlight is grey and not black or white, so there it takes more.
+    static func readable(_ color: Color, on ground: Ground = .capsule) -> NSColor {
+        let isLight = ground == .light, enough = ground == .capsule ? 5.5 : 7.5
+        var fixed = isLight ? NSColor.black : .white
+        NSAppearance(named: isLight ? .aqua : .darkAqua)?.performAsCurrentDrawingAppearance { fixed = NSColor(color).usingColorSpace(.sRGB) ?? fixed }
+        for _ in 0..<16 where (isLight ? 21 / contrastOnBlack(fixed) : contrastOnBlack(fixed)) < enough { fixed = fixed.blended(withFraction: 0.12, of: isLight ? .black : .white) ?? fixed }
         return fixed
     }
 

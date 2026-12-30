@@ -16,8 +16,11 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         /// None while idle, when the icon looks like all the others.
         var color: Color?
         var isDimmed = false
+        var ground = TimerCapsule.Ground.capsule
     }
     private var shown: Face?
+    /// macOS highlights the item while its panel is open.
+    private var isHighlighted = false { didSet { draw() } }
     private var screenIsOff = false
     private var rightClicks: Any?
 
@@ -56,9 +59,15 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
 
     // MARK: The panel
 
-    func statusItem(_ statusItem: NSStatusItem, didBegin expandedInterfaceSession: NSStatusItemExpandedInterfaceSession) { panel.show(under: statusItem.button) }
+    func statusItem(_ statusItem: NSStatusItem, didBegin expandedInterfaceSession: NSStatusItemExpandedInterfaceSession) {
+        isHighlighted = true
+        panel.show(under: statusItem.button)
+    }
 
-    func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) { panel.hide() }
+    func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) {
+        isHighlighted = false
+        panel.hide()
+    }
 
     func togglePanel(whole: Bool = false) {
         if panel.isShown { panel.close() } else { panel.show(under: item.button, whole: whole) }
@@ -66,6 +75,11 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
 
     #if DEBUG
     var panelForSnapshot: NSWindow? { panel.windowForSnapshot }
+
+    /// What macOS says when someone clicks on the item, and when the panel is closed again.
+    func pretend(isOpen: Bool) {
+        if isOpen { statusItem(item, didBegin: NSStatusItemExpandedInterfaceSession()) } else { statusItemDidEndExpandedInterfaceSession(item, animated: false) }
+    }
     #endif
 
     private func showMenu(from button: NSStatusBarButton) {
@@ -138,9 +152,10 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
 
         // Touch only what changed: every change makes the menu bar redraw.
-        let face = Face(glyph: glyph, text: text, color: engine.isActive ? color() : nil, isDimmed: engine.status == .paused)
+        let isDark = button.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        let face = Face(glyph: glyph, text: text, color: engine.isActive ? color() : nil, isDimmed: engine.status == .paused, ground: !isHighlighted ? .capsule : isDark ? .dark : .light)
         if face != shown {
-            button.image = face.color.map { TimerCapsule.image(glyph, text: text, color: TimerCapsule.readable($0), isDimmed: face.isDimmed) }
+            button.image = face.color.map { TimerCapsule.image(glyph, text: text, color: TimerCapsule.readable($0, on: face.ground), isDimmed: face.isDimmed, on: face.ground) }
                 ?? NSImage(systemSymbolName: "timer", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 14, weight: .medium))
         }
         shown = face
