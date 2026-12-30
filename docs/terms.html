@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms — Stint</title>
+  <meta name="description" content="Terms for using Stint and this website. Stint is free, open-source software released under the MIT license.">
+  <link rel="canonical" href="https://stint.seerohit.works/terms.html">
+  <meta name="theme-color" content="#F4EFE7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131209" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/geist-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/geist-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      try {
+        var saved = localStorage.getItem('stint-theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        root.setAttribute('data-theme', theme);
+      } catch (error) {
+        root.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="/" aria-label="Stint home">
+        <img src="/assets/img/app-icon.svg" width="32" height="32" alt="" class="brand-icon">
+        <span class="brand-word">Stint</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/privacy.html">Privacy</a>
+        <a class="nav-link is-active" href="/terms.html" aria-current="page">Terms</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="/assets/icons.svg#ph-sun"></use></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="/assets/icons.svg#ph-moon"></use></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="/">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-left"></use></svg>
+          <span>Back to Stint</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="subpage-main">
+    <div class="container">
+      <header class="legal-hero">
+        <p class="eyebrow">Terms</p>
+        <h1 class="heading-1">Free to use. Open to read.</h1>
+        <p class="body-7 legal-meta">Last updated December 30, 2026 · Covers Stint 1.2 for Mac and this website</p>
+      </header>
+
+      <div class="legal-grid">
+        <nav class="legal-toc" aria-label="On this page">
+          <p class="caption-3 legal-toc-title">On this page</p>
+          <a href="#agreement">Agreement</a>
+          <a href="#the-app">The app and its license</a>
+          <a href="#downloads">Downloads and requirements</a>
+          <a href="#website">This website</a>
+          <a href="#acceptable-use">Acceptable use</a>
+          <a href="#third-parties">Third parties</a>
+          <a href="#warranty">No warranty</a>
+          <a href="#liability">Liability</a>
+          <a href="#changes">Changes</a>
+          <a href="#law">Governing law</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <article class="legal-prose">
+          <h2 id="agreement">Agreement</h2>
+          <p>These terms apply to your use of <a href="https://stint.seerohit.works">stint.seerohit.works</a> and to the Stint app you download from its official releases. By using the site or the app, you agree to them. If you do not agree, do not use the site or the app.</p>
+
+          <h2 id="the-app">The app and its license</h2>
+          <p>Stint is free, open-source software released under the <a href="https://github.com/irohit0001/stint/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>. That license governs your rights to use, copy, modify and share the app and its source code. If anything in these terms conflicts with the MIT License for the app itself, the MIT License wins.</p>
+          <p>Stint is an independent project by Rohit Deshmukh. It is not affiliated with, endorsed by or sponsored by Apple. Mac, macOS, Apple Calendar, iCloud, Shortcuts, Siri, Spotlight, Safari and Slack are trademarks of their respective owners.</p>
+
+          <h2 id="downloads">Downloads and requirements</h2>
+          <ul>
+            <li>Official downloads come from the <a href="https://github.com/irohit0001/stint/releases" target="_blank" rel="noopener noreferrer">Stint releases on GitHub</a>. GitHub hosts and delivers those files under its own terms.</li>
+            <li>Stint requires an Apple silicon Mac and macOS 27.3 or later. The current disk image is for version 1.2.</li>
+            <li>The prebuilt app is not notarized by Apple, so macOS asks for confirmation once before it opens. The <a href="/#install">install steps</a> explain this, and you can build Stint yourself from source instead.</li>
+            <li>Features, system requirements, version numbers and download links may change as the project develops. The site may not always reflect every change immediately.</li>
+          </ul>
+
+          <h2 id="website">This website</h2>
+          <p>The site describes Stint and lets you try a short browser preview of its timer. It is provided for general information and demonstration. Screenshots use sample sessions that are made up. The browser preview is not the app and does not save sessions or change anything on your Mac.</p>
+
+          <h2 id="acceptable-use">Acceptable use</h2>
+          <p>You are welcome to read, link to and share the site. You agree not to:</p>
+          <ul>
+            <li>interfere with the site's operation or attempt to disrupt, overload or bypass its security;</li>
+            <li>misrepresent an affiliation with Stint or the developer, or use the Stint name or icon in a way that suggests an unapproved endorsement;</li>
+            <li>use the site or app for anything unlawful, or in breach of the MIT License or applicable licenses for third-party components.</li>
+          </ul>
+
+          <h2 id="third-parties">Third parties and links</h2>
+          <p>Stint and this site connect with or link to services such as GitHub, Vercel, Apple iCloud and Calendar, and Slack. Those services are governed by their own terms and privacy policies. The developer does not control them and is not responsible for their content, availability or handling of data.</p>
+
+          <h2 id="warranty">No warranty</h2>
+          <p>This site and the Stint app are provided <strong>“as is”</strong>, without warranty of any kind, express or implied, including warranties of merchantability, fitness for a particular purpose and non-infringement. The MIT License for the app contains the full warranty disclaimer that applies to the app. You use the site and the app at your own risk.</p>
+
+          <h2 id="liability">Limitation of liability</h2>
+          <p>To the maximum extent permitted by law, the developer will not be liable for any indirect, incidental, special, consequential or punitive damages, or for any loss of data, profits, focus records or goodwill, arising from or related to your use of the site or the app. Stint is provided free of charge, and you are responsible for keeping your own backups.</p>
+
+          <h2 id="changes">Changes</h2>
+          <p>These terms may be updated as the site or app changes. The revised version will appear on this page with a new date at the top. Continued use after an update means you accept the revised terms.</p>
+
+          <h2 id="law">Governing law</h2>
+          <p>These terms are governed by the laws of India. Any dispute arising from them or from use of the site is subject to the exclusive jurisdiction of the courts located in India, without affecting any mandatory consumer rights you have where you live.</p>
+
+          <div class="legal-contact" id="contact">
+            <h2>Contact</h2>
+            <p>Questions about these terms can go to the developer, Rohit Deshmukh, at <a href="mailto:irohit0100@gmail.com">irohit0100@gmail.com</a>.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer is-compact">
+    <div class="container footer-bottom">
+      <p class="caption-2">© <span data-year>2026</span> Rohit Deshmukh. Stint is open source under the MIT license.</p>
+      <nav class="caption-2 footer-mini-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html" aria-current="page">Terms</a>
+        <a href="https://github.com/irohit0001/stint" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

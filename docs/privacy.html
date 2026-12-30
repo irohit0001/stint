@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy — Stint</title>
+  <meta name="description" content="How Stint handles your data: focus history stays on your Mac, with no account, ads, analytics or tracking.">
+  <link rel="canonical" href="https://stint.seerohit.works/privacy.html">
+  <meta name="theme-color" content="#F4EFE7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#131209" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/geist-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/geist-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      try {
+        var saved = localStorage.getItem('stint-theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        root.setAttribute('data-theme', theme);
+      } catch (error) {
+        root.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <script src="/assets/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="/" aria-label="Stint home">
+        <img src="/assets/img/app-icon.svg" width="32" height="32" alt="" class="brand-icon">
+        <span class="brand-word">Stint</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link is-active" href="/privacy.html" aria-current="page">Privacy</a>
+        <a class="nav-link" href="/terms.html">Terms</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark theme">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="/assets/icons.svg#ph-sun"></use></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="/assets/icons.svg#ph-moon"></use></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="/">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-left"></use></svg>
+          <span>Back to Stint</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="subpage-main">
+    <div class="container">
+      <header class="legal-hero">
+        <p class="eyebrow">Privacy</p>
+        <h1 class="heading-1">Your time stays yours.</h1>
+        <p class="body-7 legal-meta">Last updated December 30, 2026 · Covers Stint 1.2 for Mac and this website</p>
+      </header>
+
+      <div class="legal-grid">
+        <nav class="legal-toc" aria-label="On this page">
+          <p class="caption-3 legal-toc-title">On this page</p>
+          <a href="#short-version">The short version</a>
+          <a href="#on-your-mac">On your Mac</a>
+          <a href="#when-data-leaves">When data leaves</a>
+          <a href="#this-website">This website</a>
+          <a href="#your-choices">Your choices</a>
+          <a href="#security">Security</a>
+          <a href="#children">Children</a>
+          <a href="#changes">Changes</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <article class="legal-prose">
+          <h2 id="short-version">The short version</h2>
+          <p>Stint is a focus timer for the Mac menu bar, built so your work history stays on your Mac. There is no account, no advertising and no tracking.</p>
+          <div class="legal-callout">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-shield-check"></use></svg>
+            <p>The developer does not operate a server that receives your focus sessions. This website sets no cookies, runs no analytics and loads no third-party fonts or scripts.</p>
+          </div>
+          <p>This page explains what the app stores, the few times data leaves your Mac, and what this website does. It applies to Stint 1.2 and to <a href="https://stint.seerohit.works">stint.seerohit.works</a>.</p>
+
+          <h2 id="on-your-mac">What Stint stores on your Mac</h2>
+          <p>Stint keeps what it needs to show your timer, history, goals and settings:</p>
+          <ul>
+            <li><strong>Focus history</strong> in a local SQLite file: <code>~/Library/Application Support/Stint/History.sqlite</code>. This includes sessions and breaks, their start and end times, lengths, titles or notes, categories and how each session ended.</li>
+            <li><strong>Settings</strong> in <code>~/Library/Preferences/app.stint.mac.plist</code>, such as your timers, daily goal, categories, themes and feature choices.</li>
+            <li><strong>A Slack token</strong>, if you add one, in your macOS keychain. It never goes into the preferences file.</li>
+            <li><strong>macOS permissions</strong> you grant when you turn on a feature, such as Calendar access or control of Safari, Chrome and other browsers for website blocking. Stint asks only when you use the feature that needs it.</li>
+          </ul>
+          <p>You can delete sessions, breaks and categories in the app, export or back up your data under Settings &gt; Data &amp; Sync, or remove the files above when you uninstall Stint.</p>
+
+          <h2 id="when-data-leaves">When data leaves your Mac</h2>
+          <p>Nothing leaves your Mac unless you turn on a feature that needs it. Each of these is optional:</p>
+          <h3>iCloud Drive sync</h3>
+          <p>If you turn on sync, <strong>finished sessions</strong> are written to a folder in your private iCloud Drive. Apple stores and syncs that folder under the <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer">Apple Privacy Policy</a>. Each Mac writes its own file and only reads the others, so two Macs cannot overwrite each other. The running timer is not shared, and the developer cannot read your iCloud Drive.</p>
+          <h3>Slack status</h3>
+          <p>If you connect Slack, Stint uses the token you provide to update your Slack status while you focus. The request goes to Slack, not to the developer, and your token stays in your keychain. Slack handles that data under the <a href="https://slack.com/trust/privacy/privacy-policy" target="_blank" rel="noopener noreferrer">Slack Privacy Policy</a>. You can disconnect Slack at any time in Settings &gt; Slack.</p>
+          <h3>Apple Calendar</h3>
+          <p>If you choose to save sessions to Apple Calendar, Stint writes events to the calendar you select. Those events are then stored by Apple or your calendar provider under their terms.</p>
+          <h3>Scripts, Shortcuts and exports</h3>
+          <p>Scripts you attach to moments such as <code>focus-start</code> or <code>break-end</code> run on your Mac and receive the session title, category and length as arguments. What a script does with them is up to you. Backup, export and sync files are saved wherever you choose, including folders that may be covered by another service's privacy policy.</p>
+
+          <h2 id="this-website">This website</h2>
+          <p>stint.seerohit.works is a static site hosted on Vercel. It has no server-side database, no contact form and no login.</p>
+          <ul>
+            <li><strong>No cookies or analytics.</strong> The site does not set cookies, load analytics scripts, use pixels or build a profile of you.</li>
+            <li><strong>Theme preference.</strong> If you switch between light and dark, the site stores your choice in your browser's <code>localStorage</code> under the key <code>stint-theme</code>. It stays on your device, is not sent anywhere, and can be removed by clearing site data in your browser.</li>
+            <li><strong>Hosting logs.</strong> Like most hosts, Vercel may process standard technical information such as your IP address, browser user agent, requested page and time of request to deliver the site, prevent abuse and keep it reliable. The developer may see aggregate or diagnostic information in the hosting dashboard but does not use it to identify or track visitors. Vercel processes this under its own <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</li>
+            <li><strong>Self-hosted assets.</strong> Fonts and icons are served from this site. The page makes no third-party requests just to load.</li>
+            <li><strong>Outbound links.</strong> Download buttons go to GitHub, where releases are hosted and GitHub's <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Privacy Statement</a> applies. Other links lead to the developer's portfolio, email provider or the services named above; those services have their own policies.</li>
+          </ul>
+
+          <h2 id="your-choices">Your choices</h2>
+          <ul>
+            <li>Keep Stint entirely offline by leaving iCloud sync, Slack and Calendar connections off.</li>
+            <li>Disconnect Slack, turn off sync or revoke Calendar and browser permissions in Stint's settings or in System Settings &gt; Privacy &amp; Security.</li>
+            <li>Delete local history by removing the data files listed above or uninstalling Stint.</li>
+            <li>Clear the site's <code>stint-theme</code> value through your browser's site-data controls.</li>
+            <li>Email the developer with privacy questions. Because the app does not send focus history to the developer, there is no server-side record to correct or delete.</li>
+          </ul>
+
+          <h2 id="security">Security</h2>
+          <p>Stint is designed to keep data local, and this website is served over HTTPS. No method of storage or transmission is completely secure. Your Mac account, disk encryption and backups are an important part of protecting your history, and backups or exports you create are not encrypted by Stint unless you store them somewhere encrypted.</p>
+
+          <h2 id="children">Children</h2>
+          <p>Stint is a general-purpose productivity tool and is not directed to children under 13. The developer does not knowingly collect personal information from children.</p>
+
+          <h2 id="changes">Changes to this policy</h2>
+          <p>If Stint adds or changes a feature that handles data differently, this page will be updated before or when that change ships, and the date at the top will change. Significant changes will be noted in the release notes on <a href="https://github.com/irohit0001/stint/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.</p>
+
+          <div class="legal-contact" id="contact">
+            <h2>Contact</h2>
+            <p>Questions about this policy or how Stint handles data can go to the developer, Rohit Deshmukh, at <a href="mailto:irohit0100@gmail.com">irohit0100@gmail.com</a>.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer is-compact">
+    <div class="container footer-bottom">
+      <p class="caption-2">© <span data-year>2026</span> Rohit Deshmukh. Stint is open source under the MIT license.</p>
+      <nav class="caption-2 footer-mini-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/privacy.html" aria-current="page">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="https://github.com/irohit0001/stint" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
