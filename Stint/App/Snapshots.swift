@@ -8,6 +8,8 @@ import SwiftUI
 enum Snapshots {
     private static var folder = URL.temporaryDirectory
     private static var log: [String] = []
+    /// Opens the log of the day, as a click on its bar does.
+    static let opensLog = Notification.Name("StintOpensLog")
 
     static func run(into folder: URL) {
         Self.folder = folder
@@ -27,6 +29,7 @@ enum Snapshots {
                 if wanted == nil || wanted!.contains("panel") { await panels(mode) }
                 if wanted == nil || wanted!.contains("popup") { await popups(mode) }
                 if wanted == nil || wanted!.contains("stopwatch") { await stopwatches(mode) }
+                if wanted == nil || wanted!.contains("log") { await logs(mode) }
                 if wanted == nil || wanted!.contains("main") { await mainPages(mode) }
                 if wanted == nil || wanted!.contains("settings") { await settingsTabs(mode) }
                 if wanted == nil || wanted!.contains("break") { await breakScreen(mode) }
@@ -58,6 +61,38 @@ enum Snapshots {
         model.focus.dismissReflection()
         model.focus.discard()
         model.focus.pick(nil)
+    }
+
+    /// The bar of the day and the log behind it, from the panel and from the window.
+    private static func logs(_ mode: String) async {
+        func photograph(_ name: String) async {
+            NotificationCenter.default.post(name: opensLog, object: nil)
+            for _ in 1...20 {
+                try? await Task.sleep(for: .milliseconds(50))
+                guard let popover = NSApp.windows.first(where: { $0.isVisible && $0.className.contains("Popover") }) else { continue }
+                log.append("\(name): popover on level \(popover.level.rawValue)")
+                try? await Task.sleep(for: .milliseconds(500))
+                await shoot(popover, name)
+                break
+            }
+            NotificationCenter.default.post(name: opensLog, object: nil)
+            try? await Task.sleep(for: .milliseconds(400))
+        }
+        // By then the morning's sessions are in.
+        let yesterday = Calendar.current.date(byAdding: .day, value: -2, to: model.windows.navigation.today) ?? .now
+        model.windows.navigation.dayChanged(to: yesterday)
+        model.statusItem.togglePanel()
+        await shootOnPaper(model.statusItem.panelForSnapshot, "\(mode)-log-1-panel")
+        for inOrder in [false, true] {
+            Paths.defaults.set(inOrder, forKey: "logInOrder")
+            await photograph("\(mode)-log-\(inOrder ? 3 : 2)-popover")
+        }
+        model.statusItem.togglePanel()
+        model.windows.showMain(.timer)
+        model.windows.navigation.dayChanged(to: yesterday)
+        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-log-4-page")
+        model.windows.windowsForSnapshots.main?.close()
+        model.windows.navigation.dayChanged()
     }
 
     /// Counting up, in every place that shows it.

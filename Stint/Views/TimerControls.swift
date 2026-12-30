@@ -128,26 +128,3 @@ struct ReflectionCard: View {
         .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
     }
 }
-
-/// Today against the daily goal.
-struct TodaySummary: View {
-    @Environment(\.appModel) private var model
-
-    var body: some View {
-        _ = (model.history.revision, model.windows.navigation.today)
-        let today = Calendar.current.startOfDay(for: .now)
-        let sessions = model.history.sessions(from: today)
-        let seconds = sessions.reduce(0) { $0 + $1.active }
-        let goal = TimeInterval(model.settings.prefs.dailyGoalMinutes * 60)
-        return VStack(alignment: .leading, spacing: 5) {
-            HStack {
-                Text("\(Text(DurationFormat.short(seconds)).fontWeight(.semibold)) \(Text(goal > 0 ? "of \(DurationFormat.short(goal)) today" : "today").foregroundStyle(.secondary))")
-                Spacer()
-                Text(sessions.count == 1 ? "1 session" : "\(sessions.count) sessions").foregroundStyle(.secondary)
-            }
-            .font(.subheadline).monospacedDigit()
-            if goal > 0 { ShareBar(value: seconds / goal, color: seconds >= goal ? .green : .orange) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}

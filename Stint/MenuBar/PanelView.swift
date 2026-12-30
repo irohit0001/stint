@@ -21,7 +21,7 @@ struct PanelView: View {
             TimerButtons(focus: focus)
             if model.settings.prefs.asksForReflection, let last = focus.lastFocus, engine.phase.isBreak || engine.status == .idle { ReflectionCard(focus: focus, session: last).id(last.id) }
             Divider()
-            TodaySummary()
+            DaySummary(day: model.windows.navigation.today)
             HStack(spacing: 4) {
                 corner("macwindow", "Open Stint") { model.windows.showMain(.timer) }
                 corner("chart.bar", "Statistics") { model.windows.showMain(.statistics) }

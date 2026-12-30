@@ -74,7 +74,7 @@ struct TimerPage: View {
                         if engine.phase == .focus { TaskField(focus: focus, history: model.history) }
                         TimerButtons(focus: focus)
                         if model.settings.prefs.asksForReflection, let last = focus.lastFocus, engine.phase.isBreak || engine.status == .idle { ReflectionCard(focus: focus, session: last).id(last.id) }
-                        TodaySummary().padding(.top, 6)
+                        DaySummary(day: model.windows.navigation.today).padding(.top, 6)
                     }
                     .frame(width: 330)
                 }

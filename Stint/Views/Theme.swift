@@ -14,12 +14,10 @@ extension Palette {
     }
 }
 
-extension View {
-    /// Chart fills are a little darker in dark mode: at full brightness Apple's dark orange and teal
-    /// glare as large bars. With this, the starter categories pass the colour-blindness and contrast
-    /// checks against each other in both modes.
-    func chartFill(_ color: Color, _ scheme: ColorScheme) -> Color { scheme == .dark ? color.mix(with: .black, by: 0.18, in: .device) : color }
-}
+/// Chart fills are a little darker in dark mode: at full brightness Apple's dark orange and teal
+/// glare as large bars. With this, the starter categories pass the colour-blindness and contrast
+/// checks against each other in both modes.
+func chartFill(_ color: Color, _ scheme: ColorScheme) -> Color { scheme == .dark ? color.mix(with: .black, by: 0.18, in: .device) : color }
 
 extension Color {
     /// This colour as a button: deepened just enough to carry white text, or with black text if it is too light for that.
@@ -51,6 +49,32 @@ struct ShareBar: View {
             if value > 0 { Capsule().fill(color).frame(width: max(area.size.height, area.size.width * min(1, value))) }
         }
         .frame(height: 5)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Several shares of one whole in a slim bar, with a gap between them.
+struct SplitBar: View {
+    struct Piece: Identifiable { let id: DayLog.Part.Kind; let value: Double; let color: Color }
+
+    let pieces: [Piece]
+    /// What the whole width stands for. More than that fills it.
+    let whole: Double
+    var height: CGFloat = 8
+    private let gap: CGFloat = 1.5
+
+    var body: some View {
+        let sum = pieces.reduce(0) { $0 + $1.value }, scale = max(whole, sum, 1)
+        GeometryReader { area in
+            // The gaps come out of the pieces, so that the end of the last one is where it should be.
+            HStack(spacing: gap) {
+                ForEach(pieces) { piece in Rectangle().fill(piece.color).frame(width: max(2, area.size.width * piece.value / scale - (piece.id == pieces.last?.id ? 0 : gap))) }
+            }
+            .clipShape(.capsule)
+        }
+        .frame(height: height)
+        .background(.primary.opacity(0.1), in: .capsule)
+        .clipShape(.capsule)
         .accessibilityHidden(true)
     }
 }

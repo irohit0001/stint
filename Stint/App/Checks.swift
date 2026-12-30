@@ -141,11 +141,13 @@ enum Checks {
                     await browserEvents()
                     try await siteBlocking()
                 }
+                if part == "log" { try await dayLog() }
                 if part == nil || part == "windows" {
                     try await panel()
                     try await popup()
                     try await stopwatch()
                     try await mouse()
+                    try await dayLog()
                     try await note()
                 }
             } catch { check("ran to the end", false, error) }
@@ -557,6 +559,8 @@ enum Checks {
 
     /// The panel hangs from the menu bar, so its top has to stay where it is when its content grows or shrinks.
     private static func panel() async throws {
+        // The first session of a day adds a line under its bar for good, so there has to be one already.
+        model.history.save(Session(phase: .focus, start: .now - 300, end: .now, active: 300, planned: 300, completed: true, updated: .now, device: model.history.device))
         model.statusItem.togglePanel()
         try await Task.sleep(for: .milliseconds(400))
         guard let window = model.statusItem.panelForSnapshot else { return check("The panel opens", false) }
@@ -622,6 +626,60 @@ enum Checks {
         try await click(152, -3)
         check("A click beside the glass closes the panel", model.statusItem.panelForSnapshot == nil)
         focus.discard()
+    }
+
+    /// Where the bar of the day and the choice in its log are, from the top left of their windows.
+    static var bar = CGRect.zero, arrange = CGRect.zero
+
+    /// The bar of the day opens its log, which stays open together with the panel while it is used.
+    private static func dayLog() async throws {
+        func settle() async throws { try await Task.sleep(for: .milliseconds(600)) }
+        func popover() -> NSWindow? { NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") } }
+        func press(_ place: CGPoint, in window: NSWindow) async throws {
+            let edges = GlassPanel.margins
+            try await click(place.x - edges.leading, place.y - edges.top, in: window)
+        }
+        // The bar has to cope with any number of categories, so the panel is drawn with none and with one more each time.
+        var made: [Session] = []
+        for category in model.history.categories.map({ UUID?.some($0.id) }) + [nil] {
+            let now = Date.now
+            made.append(Session(phase: .focus, categoryID: category, start: now - 120, end: now, active: 120, planned: 1500, completed: false, updated: now, device: model.history.device))
+            model.history.save(made.last!)
+            model.statusItem.togglePanel()
+            try await Task.sleep(for: .milliseconds(150))
+            model.statusItem.togglePanel()
+        }
+        check("The bar takes any number of categories", made.count > 3 && model.log(of: model.windows.navigation.today).focus.count == made.count, made.count)
+
+        Paths.defaults.set(false, forKey: "logInOrder")
+        model.statusItem.togglePanel()
+        try await settle()
+        guard let panel = model.statusItem.panelForSnapshot else { return check("The panel opens", false) }
+        // Like any popover, it closes when something else is clicked, and someone may be using the Mac. So this waits for a quiet moment.
+        func sinceClick() -> Double { min(CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .leftMouseDown), CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .rightMouseDown)) }
+        var opened = false, arranged = false
+        for _ in 1...8 {
+            (opened, arranged) = (false, false)
+            try await press(CGPoint(x: bar.midX, y: bar.midY), in: panel)
+            try await settle()
+            opened = popover() != nil
+            if let log = popover() {
+                try await press(CGPoint(x: arrange.maxX - 20, y: arrange.midY), in: log)
+                try await settle()
+                arranged = Paths.defaults.bool(forKey: "logInOrder") && popover() === log && model.statusItem.panelForSnapshot === panel
+            }
+            if opened && arranged || sinceClick() > 2.5 { break }
+            if popover() != nil { try await press(CGPoint(x: bar.midX, y: bar.midY), in: panel) }
+            Paths.defaults.set(false, forKey: "logInOrder")
+            try await Task.sleep(for: .seconds(1))
+        }
+        check("A click on the bar opens the log", opened, (bar, sinceClick()))
+        check("It can be put in order, and the panel stays", arranged, (arrange, sinceClick()))
+        model.statusItem.togglePanel()
+        try await settle()
+        check("It closes with the panel", popover() == nil)
+        made.forEach { model.history.delete($0) }
+        Paths.defaults.set(false, forKey: "logInOrder")
     }
 
     /// Points from the top left of the glass.
