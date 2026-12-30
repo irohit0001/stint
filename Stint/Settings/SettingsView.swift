@@ -2,7 +2,7 @@ import ServiceManagement
 import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, timer, alerts, blocking, categories, calendar, automation, slack, keyboard, data
+    case general, timer, alerts, blocking, calendar, automation, slack, keyboard, data
 
     var id: Self { self }
     var name: String {
@@ -18,7 +18,6 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .timer: "timer"
         case .alerts: "bell"
         case .blocking: "hand.raised"
-        case .categories: "tag"
         case .calendar: "calendar"
         case .automation: "bolt"
         case .slack: "bubble.left.and.bubble.right"
@@ -44,7 +43,6 @@ struct SettingsView: View {
                 case .timer: TimerSettings()
                 case .alerts: AlertSettings()
                 case .blocking: BlockingSettings()
-                case .categories: CategorySettings()
                 case .calendar: CalendarSettings()
                 case .automation: AutomationSettings()
                 case .slack: SlackSettings()
@@ -80,14 +78,6 @@ struct GeneralSettings: View {
                     Text("Minutes and seconds").tag(Preferences.MenuBarStyle.seconds)
                 }
             } footer: { Text("Counting seconds redraws the menu bar 60 times as often, which uses a little more battery.") }
-            Section {
-                LabeledContent("Daily goal") {
-                    HStack(spacing: 6) {
-                        Text(settings.prefs.dailyGoalMinutes == 0 ? "None" : DurationFormat.short(TimeInterval(settings.prefs.dailyGoalMinutes * 60)))
-                        Stepper("Daily goal", value: $settings.prefs.dailyGoalMinutes, in: 0...720, step: 15).labelsHidden()
-                    }
-                }
-            }
         }
     }
 
@@ -233,64 +223,5 @@ struct AlertSettings: View {
             Section("Short sounds") { ForEach(Ringer.shortSounds, id: \.self) { Text($0).tag($0) } }
         }
         .onChange(of: value.wrappedValue) { _, new in model.alerts.play(new) }
-    }
-}
-
-struct CategorySettings: View {
-    @Environment(\.appModel) private var model
-
-    var body: some View {
-        Form {
-            Section {
-                ForEach(model.history.categories) { category in CategoryRow(category: category) }
-                Button("Add Category") {
-                    let used = Set(model.history.categories.map(\.color))
-                    let color = [Palette.blue, .teal, .pink, .orange, .purple, .yellow, .indigo, .brown].first { !used.contains($0) } ?? .gray
-                    model.history.save(Category(name: "New Category", color: color, order: (model.history.categories.map(\.order).max() ?? 0) + 1, updated: .now))
-                }
-            } footer: { Text("Pick durations for a category and Stint switches to them when you choose it. Removing a category keeps its sessions.") }
-        }
-    }
-}
-
-private struct CategoryRow: View {
-    @Environment(\.appModel) private var model
-    let category: Category
-    @State private var name: String
-
-    init(category: Category) {
-        self.category = category
-        _name = State(initialValue: category.name)
-    }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Menu {
-                ForEach(Palette.allCases, id: \.self) { color in Button { change { $0.color = color } } label: { Label { Text(color.rawValue.capitalized) } icon: { color.dot } } }
-            } label: { Circle().fill(category.color.color).frame(width: 14, height: 14).padding(3).contentShape(.rect) }
-                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel("Color: \(category.color.rawValue)")
-            TextField("Name", text: $name).labelsHidden().onSubmit(rename).onDisappear(perform: rename)
-            Picker("Durations", selection: Binding { category.presetID } set: { id in change { $0.presetID = id } }) {
-                Text("Any durations").tag(UUID?.none)
-                ForEach(model.settings.prefs.presets) { Text($0.name).tag(UUID?.some($0.id)) }
-            }
-            .labelsHidden().fixedSize()
-            Button("Remove", systemImage: "minus.circle") {
-                if model.focus.categoryID == category.id { model.focus.pick(nil) }
-                change { $0.deleted = true }
-            }
-            .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
-        }
-    }
-
-    private func rename() {
-        let clean = name.trimmingCharacters(in: .whitespaces)
-        if !clean.isEmpty, clean != category.name, model.history.category(category.id) != nil { change { $0.name = clean } }
-    }
-
-    private func change(_ edit: (inout Category) -> Void) {
-        var copy = category
-        edit(&copy)
-        model.history.save(copy)
     }
 }

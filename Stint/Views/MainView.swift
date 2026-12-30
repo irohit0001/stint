@@ -16,6 +16,7 @@ struct MainView: View {
             case .day: DayPage()
             case .history: HistoryPage()
             case .statistics: StatisticsPage()
+            case .goals: GoalsPage()
             }
         }
         .environment(\.isInSight, navigation.isInSight)

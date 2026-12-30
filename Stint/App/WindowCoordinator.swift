@@ -3,16 +3,17 @@ import Observation
 import SwiftUI
 
 enum Page: String, CaseIterable, Identifiable {
-    case timer, day, history, statistics
+    case timer, day, history, statistics, goals
 
     var id: Self { self }
-    var name: String { rawValue.capitalized }
+    var name: String { self == .goals ? "Goal & Categories" : rawValue.capitalized }
     var symbol: String {
         switch self {
         case .timer: "timer"
         case .day: "calendar.day.timeline.left"
         case .history: "list.bullet"
         case .statistics: "chart.bar"
+        case .goals: "target"
         }
     }
 }

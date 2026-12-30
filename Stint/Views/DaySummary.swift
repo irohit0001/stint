@@ -108,7 +108,7 @@ struct DayLogView: View {
             HStack {
                 Button("Open Day") { close(); model.windows.navigation.day = day; model.windows.showMain(.day) }
                 Spacer()
-                Button("Settings…") { close(); model.windows.showSettings(.general) }
+                Button("Goal & Categories") { close(); model.windows.showMain(.goals) }
             }
             .buttonStyle(.link).font(.subheadline)
         }

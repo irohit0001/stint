@@ -82,6 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func showDay() { model.windows.showMain(.day) }
     @objc func showHistory() { model.windows.showMain(.history) }
     @objc func showStatistics() { model.windows.showMain(.statistics) }
+    @objc func showGoals() { model.windows.showMain(.goals) }
     @objc func showSettings() { model.windows.showSettings() }
     @objc func toggleTimer() { model.focus.toggle() }
     @objc func skipPhase() { model.focus.skip() }

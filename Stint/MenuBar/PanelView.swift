@@ -11,7 +11,7 @@ struct PanelView: View {
         let tint = engine.phase.tint(model.history.category(focus.categoryID))
         VStack(spacing: 14) {
             HStack {
-                PhaseMenu()
+                PhaseMenu(namesDurations: model.settings.prefs.preset.sessionsPerCycle <= 4)      // more dots leave no room
                 Spacer()
                 CycleDots(focus: focus, total: model.settings.prefs.preset.sessionsPerCycle, tint: tint)
             }
@@ -60,6 +60,12 @@ struct PanelView: View {
 /// Names the phase, and while idle lets the user pick another one or other durations.
 struct PhaseMenu: View {
     @Environment(\.appModel) private var model
+    var namesDurations = true
+
+    private var durations: String {
+        let name = model.settings.prefs.preset.name
+        return name.count > 14 ? name.prefix(13).trimmingCharacters(in: .whitespaces) + "…" : name
+    }
 
     var body: some View {
         let focus = model.focus, engine = focus.engine
@@ -79,7 +85,11 @@ struct PhaseMenu: View {
                 }
             }
         } label: {
-            Label(engine.phaseName, systemImage: engine.phase.symbol).font(.headline)
+            HStack(spacing: 6) {
+                Label(engine.phaseName, systemImage: engine.phase.symbol).font(.headline)
+                // Which durations are in use. The stopwatch has none.
+                if namesDurations, !engine.isStopwatch { Text(durations).font(.subheadline).foregroundStyle(.secondary) }
+            }
         }
         .menuStyle(.button).buttonStyle(.plain).fixedSize()
     }

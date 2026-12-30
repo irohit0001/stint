@@ -30,6 +30,7 @@ enum Snapshots {
                 if wanted == nil || wanted!.contains("popup") { await popups(mode) }
                 if wanted == nil || wanted!.contains("stopwatch") { await stopwatches(mode) }
                 if wanted == nil || wanted!.contains("log") { await logs(mode) }
+                if wanted == nil || wanted!.contains("goals") { await goals(mode) }
                 if wanted == nil || wanted!.contains("main") { await mainPages(mode) }
                 if wanted == nil || wanted!.contains("settings") { await settingsTabs(mode) }
                 if wanted == nil || wanted!.contains("break") { await breakScreen(mode) }
@@ -61,6 +62,26 @@ enum Snapshots {
         model.focus.dismissReflection()
         model.focus.discard()
         model.focus.pick(nil)
+    }
+
+    /// The page with the daily goal, durations and categories, and the durations' name in the panel at its longest.
+    private static func goals(_ mode: String) async {
+        let usual = model.settings.prefs
+        model.settings.prefs.presetID = usual.presets[1].id
+        if var study = model.history.categories.dropFirst().first { study.presetID = usual.presets[1].id; model.history.save(study) }
+        model.windows.showMain(.goals)
+        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-goals-1-page")
+        model.windows.windowsForSnapshots.main?.setContentSize(NSSize(width: 860, height: 880))
+        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-goals-2-tall")
+        model.windows.windowsForSnapshots.main?.close()
+        await panel("\(mode)-goals-3-panel")
+        model.settings.prefs.presets[1].name = "My Longest Durations"
+        model.focus.prepare(.longBreak)
+        await panel("\(mode)-goals-4-long")
+        model.settings.prefs.presets[1].sessionsPerCycle = 12
+        await panel("\(mode)-goals-5-dots")
+        model.focus.prepare(.focus)
+        model.settings.prefs = usual
     }
 
     /// The bar of the day and the log behind it, from the panel and from the window.

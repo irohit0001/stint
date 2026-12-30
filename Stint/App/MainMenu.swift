@@ -38,6 +38,7 @@ enum MainMenu {
             item("Day", #selector(AppDelegate.showDay), "2"),
             item("History", #selector(AppDelegate.showHistory), "3"),
             item("Statistics", #selector(AppDelegate.showStatistics), "4"),
+            item(Page.goals.name, #selector(AppDelegate.showGoals), "5"),
             .separator(),
             item("Show Sidebar", #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control]),
             item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
