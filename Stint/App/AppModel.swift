@@ -70,7 +70,7 @@ import Observation
         case .skip: focus.skip()
         case .stop: focus.stop()
         case .extend: focus.extend(minutes: 5)
-        case .openBreak: focus.start(.shortBreak, stopwatch: true)
+        case .openBreak: focus.start(.shortBreak, openEnded: true)
         case .panel: statusItem.togglePanel()
         }
     }
@@ -101,7 +101,7 @@ import Observation
         if starts, focus.engine.status == .idle { focus.start(.focus) }
     }
 
-    /// stint://start?minutes=50&title=Write&category=Work, with minutes=0 for the stopwatch, and pause, resume, break, skip, stop, extend, show/statistics.
+    /// stint://start?minutes=50&title=Write&category=Work, with minutes=0 for no time limit, and pause, resume, break, skip, stop, extend, show/statistics.
     func open(_ url: URL) {
         guard url.scheme == "stint" else { return }
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
@@ -111,8 +111,8 @@ import Observation
         switch url.host() {
         case "start":
             let category = value("category").flatMap { name in history.categories.first { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }?.id }
-            focus.start(.focus, minutes: minutes, stopwatch: isOpen, title: value("title").map { String($0.prefix(200)) }, categoryID: category.map { .some($0) })
-        case "break": focus.start(minutes.map { $0 > 10 } == true ? .longBreak : .shortBreak, minutes: minutes, stopwatch: isOpen)
+            focus.start(.focus, minutes: minutes, openEnded: isOpen, title: value("title").map { String($0.prefix(200)) }, categoryID: category.map { .some($0) })
+        case "break": focus.start(minutes.map { $0 > 10 } == true ? .longBreak : .shortBreak, minutes: minutes, openEnded: isOpen)
         case "toggle": focus.toggle()
         case "pause": focus.pause()
         case "resume": focus.resume()

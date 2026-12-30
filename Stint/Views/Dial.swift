@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// The timer as a kitchen timer: once round is 60 minutes. Drag the handle to set or change the time.
-/// As a stopwatch it fills up instead, and there is nothing to set.
+/// Without a time limit it fills up instead, and there is nothing to set.
 struct Dial: View {
     let focus: FocusController
     let tint: Color
@@ -12,12 +12,12 @@ struct Dial: View {
     @State private var lastAngle: Double?
     @State private var isHovering = false
 
-    private var canDrag: Bool { !focus.engine.isStopwatch && canChange }
+    private var canDrag: Bool { !focus.engine.isOpenEnded && canChange }
     private var canChange: Bool { focus.engine.status == .idle || focus.engine.status == .overtime || focus.canInterrupt }
 
     var body: some View {
         Ticking(engine: focus.engine) { now in
-            let minutes = dragged ?? (focus.engine.isStopwatch ? focus.engine.elapsed(at: now) : focus.engine.remaining(at: now)) / 60
+            let minutes = dragged ?? (focus.engine.isOpenEnded ? focus.engine.elapsed(at: now) : focus.engine.remaining(at: now)) / 60
             // The digits are part of the drawing. As views of their own they made SwiftUI lay out the whole page every second.
             Canvas { context, canvas in
                 draw(context, canvas, minutes: minutes)
@@ -30,7 +30,7 @@ struct Dial: View {
         .onHover { isHovering = $0 }
         .accessibilityElement()
         .accessibilityLabel(focus.engine.phaseName)
-        .accessibilityValue(focus.engine.isStopwatch ? "\(Int(focus.engine.elapsed(at: .now) / 60)) minutes so far" : "\(Int((focus.engine.remaining(at: .now) / 60).rounded(.up))) minutes")
+        .accessibilityValue(focus.engine.isOpenEnded ? "\(Int(focus.engine.elapsed(at: .now) / 60)) minutes so far" : "\(Int((focus.engine.remaining(at: .now) / 60).rounded(.up))) minutes")
         .accessibilityAdjustableAction { direction in
             focus.setRemaining((focus.engine.remaining(at: .now) + (direction == .increment ? 60 : -60)).rounded())
         }
@@ -39,7 +39,7 @@ struct Dial: View {
     private func caption(_ now: Date) -> String {
         if dragged != nil { return "Until \((now + (dragged ?? 0) * 60).formatted(date: .omitted, time: .shortened))" }
         switch focus.engine.status {
-        case .idle: return focus.engine.phaseName
+        case .idle: return focus.engine.isOpenEnded ? "No time limit" : focus.engine.phaseName
         case .paused: return "Paused"
         case .overtime: return focus.engine.phase == .focus ? "Time's up" : "Break's over"
         case .running:

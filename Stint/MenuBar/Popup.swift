@@ -201,10 +201,10 @@ struct PopupView: View {
 
     /// For a break that takes as long as it takes.
     private var openBreak: some View {
-        Button(action: once { model.focus.start(.shortBreak, stopwatch: true) }) {
-            Image(systemName: "stopwatch").font(.body.weight(.medium)).frame(width: 30, height: 30).background(.primary.opacity(0.1), in: .circle).contentShape(.circle)
+        Button(action: once { model.focus.start(.shortBreak, openEnded: true) }) {
+            Image(systemName: "infinity").font(.body.weight(.medium)).frame(width: 30, height: 30).background(.primary.opacity(0.1), in: .circle).contentShape(.circle)
         }
-        .buttonStyle(.plain).help("Start a break with the stopwatch").accessibilityLabel("Start a break with the stopwatch")
+        .buttonStyle(.plain).help("Start a break with no time limit").accessibilityLabel("Start a break with no time limit")
     }
 
     private struct Answer {
@@ -224,7 +224,7 @@ struct PopupView: View {
             ])
         case .away:
             let left = DurationFormat.short(max(60, focus.engine.remaining(at: .now)))
-            let toGo = focus.engine.isStopwatch ? "" : " with \(left) to go"
+            let toGo = focus.engine.isOpenEnded ? "" : " with \(left) to go"
             return ("pause.fill", "Focus is paused", focus.engine.pauses.last.map { "You left at \($0.start.formatted(date: .omitted, time: .shortened))\(toGo)" } ?? "\(left) left", [
                 Answer(title: "Resume") { focus.resume() },
                 Answer(title: "I Was Working") { focus.countTimeAway() },

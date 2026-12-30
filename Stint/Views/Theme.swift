@@ -96,6 +96,34 @@ func once(_ action: @escaping () -> Void) -> () -> Void {
     }
 }
 
+/// The keyboard starts on nothing. With keyboard navigation turned on, macOS would otherwise outline the first control
+/// as soon as a page opens, or when a field goes away while someone is in it. Tab goes on to the first control.
+private struct QuietStart<Trigger: Equatable>: ViewModifier {
+    let trigger: Trigger
+    @FocusState private var isAtStart: Bool?
+
+    func body(content: Content) -> some View {
+        content
+            .background(alignment: .topLeading) { Color.clear.frame(width: 1, height: 1).focusable().focusEffectDisabled().focused($isAtStart, equals: true).accessibilityHidden(true) }
+            .defaultFocus($isAtStart, true)
+            // The panel hands out the keyboard before it asks for the default.
+            .task(id: trigger) { isAtStart = true }
+    }
+}
+
+extension View {
+    func startsWithoutFocus(again trigger: some Equatable = 0) -> some View { modifier(QuietStart(trigger: trigger)) }
+
+    /// Tells the checks where this is, so that they can click on it.
+    @ViewBuilder func checked(_ name: String) -> some View {
+        #if DEBUG
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if Paths.isTestRun { Checks.spots[name] = $0 } }
+        #else
+        self
+        #endif
+    }
+}
+
 extension EnvironmentValues {
     /// False while the window is covered, minimised or in another space.
     @Entry var isInSight = true

@@ -5,15 +5,16 @@ struct CycleDots: View {
     let focus: FocusController
     let total: Int
     let tint: Color
+    var size: CGFloat = 8
 
     var body: some View {
         let done = min(focus.engine.finishedInCycle, total)
-        HStack(spacing: 6) {
+        HStack(spacing: size * 0.75) {
             ForEach(0..<total, id: \.self) { index in
                 Circle()
                     .fill(index < done ? AnyShapeStyle(tint) : AnyShapeStyle(.primary.opacity(0.25)))
-                    .overlay { if index == done, focus.engine.phase == .focus, focus.engine.isActive { Circle().strokeBorder(tint, lineWidth: 1.5) } }
-                    .frame(width: 8, height: 8)
+                    .overlay { if index == done, focus.engine.phase == .focus, focus.engine.isActive { Circle().strokeBorder(tint, lineWidth: size > 6 ? 1.5 : 1) } }
+                    .frame(width: size, height: size)
             }
         }
         .accessibilityElement()
@@ -60,28 +61,51 @@ struct TaskField: View {
     }
 }
 
-/// Stop, the main button, and skip.
+/// Stop, the main button, and skip. Before anything runs, the first one starts without a time limit.
 struct TimerButtons: View {
     let focus: FocusController
+    /// Where there is room for words.
+    var isRoomy = false
     @Environment(\.appModel) private var model
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let engine = focus.engine, colors = engine.buttonTint(model.history.category(focus.categoryID)).asButton(scheme)
-        HStack(spacing: 14) {
-            // Where the main button stops a break, this one pauses it.
-            if focus.endsOnToggle { side("pause.fill", "Pause") { focus.pause() } } else {
-                side("stop.fill", "Stop and save") { focus.stop() }
-                    .disabled(!engine.isActive || !focus.canInterrupt)
-            }
+        HStack(spacing: 12) {
+            if engine.status == .idle { noLimit }
+            // Where the main button ends a break, this one pauses it.
+            else if focus.endsOnToggle { side("pause.fill", "Pause") { focus.pause() } }
+            else { side("stop.fill", "Stop and save") { focus.stop() }.disabled(!focus.canInterrupt) }
             Button(action: once { focus.toggle() }) {
                 Text(mainTitle).font(.body.weight(.semibold)).foregroundStyle(colors.label).frame(maxWidth: .infinity).frame(height: 24)
             }
             .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(colors.fill)
             .disabled(engine.status == .running && !focus.canInterrupt)
-            side("forward.end.fill", engine.phase == .focus ? "Finish and take a break" : "Skip the break") { focus.skip() }
-                .disabled(!focus.canSkip || engine.status == .overtime)      // past the end, the main button does this
+            .checked("main")
+            // Only where there is something to move on from. Past the end, the main button does this.
+            if engine.status != .overtime, engine.isActive || focus.canSkip {
+                side("forward.end.fill", engine.phase == .focus ? "Finish and take a break" : "Skip the break") { focus.skip() }.disabled(!focus.canSkip).checked("skip")
+            }
         }
+    }
+
+    /// For when nobody knows how long it will take.
+    private var noLimit: some View {
+        Menu {
+            Section("No time limit") {
+                Button { focus.start(.focus, openEnded: true) } label: { Label("Focus", systemImage: Phase.focus.symbol) }
+                Button { focus.start(.shortBreak, openEnded: true) } label: { Label("Break", systemImage: Phase.shortBreak.symbol) }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "infinity").font(.body.weight(.medium))
+                if isRoomy { Text("No limit").font(.subheadline.weight(.medium)) }
+            }
+            .frame(minWidth: 34).frame(height: 34).padding(.horizontal, isRoomy ? 12 : 0)
+            .background(.primary.opacity(0.12), in: .capsule).contentShape(.capsule)
+        }
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .help("Start with no time limit. It counts until you stop it.").accessibilityLabel("Start with no time limit")
     }
 
     private var mainTitle: String {

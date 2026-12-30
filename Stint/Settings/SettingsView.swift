@@ -139,8 +139,8 @@ struct TimerSettings: View {
                 }
                 Toggle("Start breaks without asking", isOn: $settings.prefs.startsBreaks)
                 Toggle(isOn: $settings.prefs.countsBreaksUp) {
-                    Text("Time breaks with the stopwatch")
-                    Text("Breaks have no set length. Stint logs them until you're back, and doesn't ring.")
+                    Text("No time limit for breaks")
+                    Text("A break goes on until you end it, and doesn't ring.")
                 }
                 Toggle(isOn: $settings.prefs.startsFocus) {
                     Text("Start the next focus session without asking")
@@ -197,7 +197,7 @@ struct AlertSettings: View {
                 Toggle("Tell me 2 minutes before focus ends", isOn: $settings.prefs.warnsBeforeEnd)
                 Toggle(isOn: $settings.prefs.fullScreenBreak) {
                     Text("Fill the screen during breaks")
-                    Text("Helps you step away. You can hide it or skip the break. Not for breaks timed with the stopwatch.")
+                    Text("Helps you step away. You can hide it or skip the break. Not for breaks with no time limit.")
                 }
                 Toggle("Ask how each session went", isOn: $settings.prefs.asksForReflection)
             }

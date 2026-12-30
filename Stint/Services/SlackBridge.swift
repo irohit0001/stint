@@ -33,7 +33,7 @@ import Security
         let prefs = settings.prefs, engine = focus.engine
         let wanted = prefs.slackEnabled && hasToken && engine.phase == .focus && (engine.status == .running || engine.status == .overtime && !focus.isAway)
         guard wanted || shownUntil != nil else { return }
-        // Past the end nobody knows how long it takes, and the next reminder sets it again. A stopwatch has no reminders.
+        // Past the end nobody knows how long it takes, and the next reminder sets it again. Without a time limit there are none.
         let end = engine.status == .overtime ? Date.now + 3600 : engine.endsAt ?? .now + 4 * 3600
         if wanted, let shownUntil, abs(end.timeIntervalSince(shownUntil)) < 60 { return }
         shownUntil = wanted ? end : nil

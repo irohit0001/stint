@@ -42,7 +42,7 @@ nonisolated enum HotKeyAction: String, Codable, Sendable, CaseIterable, Hashable
         case .skip: "Skip to next"
         case .stop: "Stop"
         case .extend: "Add 5 minutes"
-        case .openBreak: "Start a break with the stopwatch"
+        case .openBreak: "Start a break with no time limit"
         case .panel: "Show the timer"
         }
     }
@@ -61,7 +61,7 @@ nonisolated struct Preferences: Codable, Equatable, Sendable {
     var startsFocus = false
     /// Off, a phase is saved at its planned length however long it ran over.
     var countsOvertime = true
-    /// Breaks are timed with the stopwatch: no set length, and no ring at the end.
+    /// Breaks have no time limit, and no ring at the end.
     var countsBreaksUp = false
     /// Minutes between "you're over time" reminders. 0 turns them off.
     var overtimeReminder = 5

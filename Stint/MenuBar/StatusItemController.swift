@@ -90,7 +90,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     private func refresh() {
         draw()
         let engine = focus.engine
-        guard !screenIsOff, let beat = engine.beat, !(engine.isStopwatch && settings.prefs.menuBarStyle == .icon) else { return stopTicking() }
+        guard !screenIsOff, let beat = engine.beat, !(engine.isOpenEnded && settings.prefs.menuBarStyle == .icon) else { return stopTicking() }
         let step: TimeInterval = switch settings.prefs.menuBarStyle {
         case .seconds: 1
         case .minutes: 60
@@ -123,14 +123,14 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         case .idle: .symbol("timer")
         case .paused: .symbol("pause.fill")
         case .overtime: .symbol("bell.fill")
-        case .running where engine.isStopwatch: .symbol("stopwatch")
+        case .running where engine.isOpenEnded: .symbol("infinity")
         // In steps, so that it isn't drawn again for a change nobody can see.
         case .running: .ring(left: 1 - (engine.progress(at: now) * Double(Self.steps)).rounded(.down) / Double(Self.steps), isFocus: engine.phase == .focus)
         }
         let text = switch (engine.status, settings.prefs.menuBarStyle) {
         case (.idle, _), (_, .icon): ""
-        case (_, .minutes) where engine.isStopwatch: "\(Int(engine.elapsed(at: now) / 60))m"
-        case (_, .seconds) where engine.isStopwatch: engine.clock(at: now)
+        case (_, .minutes) where engine.isOpenEnded: "\(Int(engine.elapsed(at: now) / 60))m"
+        case (_, .seconds) where engine.isOpenEnded: engine.clock(at: now)
         case (.overtime, .minutes): "+\(Int(engine.overtime(at: now) / 60))m"
         case (.overtime, .seconds): DurationFormat.over(engine.overtime(at: now))
         case (_, .minutes): "\(Int((left / 60).rounded(.up)))m"
@@ -146,7 +146,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         shown = face
         let spoken = switch engine.status {
         case .idle: "Stint, ready"
-        case _ where engine.isStopwatch: "Stint, \(engine.phaseName), \(Int(engine.elapsed(at: now) / 60)) minutes so far"
+        case _ where engine.isOpenEnded: "Stint, \(engine.phaseName), \(Int(engine.elapsed(at: now) / 60)) minutes so far"
         case .overtime: "Stint, \(engine.phase.name), \(Int(engine.overtime(at: now) / 60)) minutes over"
         default: "Stint, \(engine.phase.name), \(Int((left / 60).rounded(.up))) minutes left"
         }

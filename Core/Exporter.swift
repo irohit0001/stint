@@ -12,7 +12,7 @@ nonisolated enum Exporter {
             return [
                 session.title, session.categoryID.flatMap { names[$0] } ?? "", session.phaseName, session.completed ? "Yes" : "No",
                 session.start.formatted(stamp), session.end.formatted(stamp),
-                minutes(session.active), minutes(paused), session.isStopwatch ? "" : minutes(session.planned), session.rating?.name ?? "", session.note,
+                minutes(session.active), minutes(paused), session.isOpenEnded ? "" : minutes(session.planned), session.rating?.name ?? "", session.note,
             ]
         }
         return ([header] + rows).map { $0.map(field).joined(separator: ",") }.joined(separator: "\r\n") + "\r\n"

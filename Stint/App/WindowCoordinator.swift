@@ -28,6 +28,8 @@ enum Page: String, CaseIterable, Identifiable {
     /// Kept here so moving between pages does not lose the place.
     var day = Calendar.current.startOfDay(for: .now)
     var span = Statistics.Span.week
+    /// Whether the log of today is open on the Timer page.
+    var showsLog = false
 
     func dayChanged(to date: Date = .now) {
         let before = today
@@ -57,11 +59,21 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
             window.setFrameAutosaveName(Paths.isTestRun ? "" : "Main")
             main = window
             navigation.isInSight = true
+            navigation.showsLog = false
             navigation.dayChanged()
             navigation.day = navigation.today
         }
         present(main)
         AppModel.shared.sync.pull()
+    }
+
+    /// Opens the Timer page with the log of today, once there is a window for it to hang from.
+    func showLog() {
+        showMain(.timer)
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            navigation.showsLog = true
+        }
     }
 
     func showSettings(_ tab: SettingsTab? = nil) {
@@ -79,7 +91,12 @@ final class WindowCoordinator: NSObject, NSWindowDelegate {
         host.sceneBridgingOptions = .all
         host.sizingOptions = []
         // In this order, or the window replaces the title SwiftUI has just set with "Untitled".
-        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: true)
+        let frame = NSRect(origin: .zero, size: size), style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        #if DEBUG
+        let window = Paths.isTestRun && Checks.wantsFrontWindow ? FrontWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: true) : NSWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: true)
+        #else
+        let window = NSWindow(contentRect: frame, styleMask: style, backing: .buffered, defer: true)
+        #endif
         window.contentViewController = host
         window.toolbarStyle = .unified
         window.setContentSize(size)

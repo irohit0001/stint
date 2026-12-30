@@ -9,12 +9,12 @@ nonisolated struct Snapshot: Codable, Equatable, Sendable {
     var status = TimerEngine.Status.idle
     var title = ""
     var color: Palette?
-    /// 0 for a stopwatch.
+    /// 0 without a time limit.
     var planned: TimeInterval = 25 * 60
-    /// What the clock shows while it stands still: the time left, or the time so far on a stopwatch.
+    /// What the clock shows while it stands still: the time left, or without a limit the time so far.
     var remaining: TimeInterval = 25 * 60
     var endsAt: Date?
-    /// Where a running stopwatch counts from.
+    /// Where a phase without a time limit counts from.
     var since: Date?
     var day = Date.distantPast
     var todaySeconds: TimeInterval = 0

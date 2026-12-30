@@ -104,4 +104,14 @@ final class FrontGlassPanel: GlassPanel {
         perform(Selector(("acquireKeyAppearance")))
     }
 }
+
+/// For the check of where the keyboard goes: an app window that behaves as if it had it.
+final class FrontWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+
+    override func orderFrontRegardless() {
+        super.orderFrontRegardless()
+        becomeKey()
+    }
+}
 #endif

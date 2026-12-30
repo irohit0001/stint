@@ -1,19 +1,43 @@
 import SwiftUI
 
-/// A day against the daily goal, with a colour for each category. A click opens its log.
+/// A day against the daily goal, as small as it gets, for the menu bar.
+struct DayLine: View {
+    let day: Date
+    let open: () -> Void
+    @Environment(\.appModel) private var model
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let log = model.log(of: day), goal = TimeInterval(model.settings.prefs.dailyGoalMinutes * 60)
+        Button(action: open) {
+            VStack(alignment: .leading, spacing: 6) {
+                DayTotal(log: log, goal: goal, isToday: true).font(.subheadline).monospacedDigit()
+                SplitBar(pieces: model.pieces(of: log, scheme), whole: goal, height: 5)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .checked("line")
+        .help("Show the log in Stint")
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Shows the log in Stint")
+    }
+}
+
+/// A day against the daily goal, with a colour and a name for each category. A click opens its log.
 struct DaySummary: View {
     let day: Date
     @Environment(\.appModel) private var model
     @Environment(\.colorScheme) private var scheme
-    @State private var isOpen = false
     @State private var isHovering = false
 
     var body: some View {
+        @Bindable var navigation = model.windows.navigation
         let log = model.log(of: day), goal = TimeInterval(model.settings.prefs.dailyGoalMinutes * 60)
-        Button { isOpen.toggle() } label: {
+        Button { navigation.showsLog.toggle() } label: {
             VStack(alignment: .leading, spacing: 7) {
                 HStack(spacing: 5) {
-                    DayTotal(log: log, goal: goal, isToday: day == model.windows.navigation.today)
+                    DayTotal(log: log, goal: goal, isToday: day == navigation.today)
                     Spacer()
                     Text(log.count == 1 ? "1 session" : "\(log.count) sessions").foregroundStyle(.secondary)
                     Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.tertiary)
@@ -23,20 +47,17 @@ struct DaySummary: View {
                 if !log.focus.isEmpty { ViewThatFits(in: .horizontal) { ForEach((1...min(5, log.focus.count)).reversed(), id: \.self) { legend(log.focus, showing: $0) } } }
             }
             .padding(8)
-            .background(.primary.opacity(isHovering || isOpen ? 0.06 : 0), in: .rect(cornerRadius: 10))
+            .background(.primary.opacity(isHovering || navigation.showsLog ? 0.06 : 0), in: .rect(cornerRadius: 10))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .padding(-8)
+        .checked("bar")
         .onHover { isHovering = $0 }
         .help("Show the log by category")
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows the log by category")
-        .popover(isPresented: $isOpen, arrowEdge: .bottom) { DayLogView(day: day, close: { isOpen = false }) }
-        #if DEBUG
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Checks.bar = $0 }
-        .onReceive(NotificationCenter.default.publisher(for: Snapshots.opensLog)) { _ in isOpen.toggle() }
-        #endif
+        .popover(isPresented: $navigation.showsLog, arrowEdge: .bottom) { DayLogView(day: day, close: { navigation.showsLog = false }) }
     }
 
     /// The largest ones where there isn't room for all, still in the order of the bar.
@@ -95,9 +116,7 @@ struct DayLogView: View {
                     Text("In Order").tag(true)
                 }
                 .pickerStyle(.segmented).labelsHidden()
-                #if DEBUG
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Checks.arrange = $0 }
-                #endif
+                .checked("arrange")
                 ViewThatFits(in: .vertical) {
                     entries(log)
                     ScrollView { entries(log) }.scrollBounceBehavior(.basedOnSize)

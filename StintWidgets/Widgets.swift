@@ -60,18 +60,18 @@ struct TimerWidgetView: View {
         let end = snapshot.endsAt ?? entry.date
         let isOver = snapshot.status == .overtime || (snapshot.status == .running && snapshot.since == nil && entry.date >= end)
         let isRunning = snapshot.status == .running && !isOver
-        let isStopwatch = snapshot.planned == TimerEngine.noEnd
-        let endsBreak = isRunning && isStopwatch && snapshot.phase.isBreak
+        let isOpenEnded = snapshot.planned == TimerEngine.noEnd
+        let endsBreak = isRunning && isOpenEnded && snapshot.phase.isBreak
 
         VStack(alignment: .leading, spacing: 0) {
-            Label(snapshot.phase.name(isStopwatch: isStopwatch), systemImage: snapshot.phase.symbol).font(.caption.weight(.semibold)).foregroundStyle(tint).widgetAccentable()
+            Label(snapshot.phase.name(isOpenEnded: isOpenEnded), systemImage: snapshot.phase.symbol).font(.caption.weight(.semibold)).foregroundStyle(tint).widgetAccentable()
             Spacer(minLength: 4)
             Group {
                 if isOver { Text("+\(end, style: .timer)") } else if isRunning, let since = snapshot.since { Text(since, style: .timer) } else if isRunning { Text(timerInterval: entry.date...end, countsDown: true) } else { Text(DurationFormat.clock(snapshot.remaining)) }
             }
             .font(.system(size: 38, weight: .light)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            .accessibilityLabel(isOver ? "Time's up" : isStopwatch ? "Time so far" : "Time left")
-            Text(isOver ? "Time's up" : snapshot.status == .paused ? "Paused" : snapshot.phase == .focus && !snapshot.title.isEmpty ? snapshot.title : isRunning ? isStopwatch ? "Counting up" : "Until \(end.formatted(date: .omitted, time: .shortened))" : "Ready")
+            .accessibilityLabel(isOver ? "Time's up" : isOpenEnded ? "Time so far" : "Time left")
+            Text(isOver ? "Time's up" : snapshot.status == .paused ? "Paused" : snapshot.phase == .focus && !snapshot.title.isEmpty ? snapshot.title : isRunning ? isOpenEnded ? "No time limit" : "Until \(end.formatted(date: .omitted, time: .shortened))" : "Ready")
                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
             Spacer(minLength: 8)
             HStack(spacing: 8) {
@@ -175,7 +175,7 @@ struct TimerControl: ControlWidget {
         StaticControlConfiguration(kind: "app.stint.control", provider: ControlProvider()) { snapshot in
             ControlWidgetToggle("Focus Timer", isOn: snapshot.status == .running, action: SetTimerRunning()) { isOn in
                 let isOver = snapshot.status == .overtime
-                Label(isOn ? snapshot.phase.name(isStopwatch: snapshot.planned == TimerEngine.noEnd) : isOver ? "Time's Up" : snapshot.status == .paused ? "Paused" : "Off", systemImage: isOn ? "timer" : isOver ? "bell" : "pause.circle")
+                Label(isOn ? snapshot.phase.name(isOpenEnded: snapshot.planned == TimerEngine.noEnd) : isOver ? "Time's Up" : snapshot.status == .paused ? "Paused" : "Off", systemImage: isOn ? "timer" : isOver ? "bell" : "pause.circle")
             }
             .tint(.orange)
         }

@@ -8,8 +8,6 @@ import SwiftUI
 enum Snapshots {
     private static var folder = URL.temporaryDirectory
     private static var log: [String] = []
-    /// Opens the log of the day, as a click on its bar does.
-    static let opensLog = Notification.Name("StintOpensLog")
 
     static func run(into folder: URL) {
         Self.folder = folder
@@ -28,7 +26,7 @@ enum Snapshots {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
                 if wanted == nil || wanted!.contains("panel") { await panels(mode) }
                 if wanted == nil || wanted!.contains("popup") { await popups(mode) }
-                if wanted == nil || wanted!.contains("stopwatch") { await stopwatches(mode) }
+                if wanted == nil || wanted!.contains("open") { await openEnded(mode) }
                 if wanted == nil || wanted!.contains("log") { await logs(mode) }
                 if wanted == nil || wanted!.contains("goals") { await goals(mode) }
                 if wanted == nil || wanted!.contains("capsule") { await capsules(mode) }
@@ -75,9 +73,9 @@ enum Snapshots {
             await shootOnPaper(model.statusItem.panelForSnapshot, "\(mode)-capsule-\(name)")
             model.statusItem.togglePanel()
         }
-        func start(_ phase: Phase, _ minutes: Double, stopwatch: Bool = false) {
+        func start(_ phase: Phase, _ minutes: Double, openEnded: Bool = false) {
             Paths.clockOffset = -minutes * 60
-            focus.start(phase, stopwatch: stopwatch)
+            focus.start(phase, openEnded: openEnded)
             Paths.clockOffset = 0
             focus.systemDidWake()
         }
@@ -97,9 +95,9 @@ enum Snapshots {
         start(.focus, 27.2)
         keep("over")
         focus.discard()
-        start(.focus, 83.4, stopwatch: true)
-        keep("stopwatch")
-        await card("3-stopwatch")
+        start(.focus, 83.4, openEnded: true)
+        keep("no limit")
+        await card("3-open")
         focus.discard()
         focus.pick(nil)
         start(.shortBreak, 1.3)
@@ -145,62 +143,51 @@ enum Snapshots {
         model.settings.prefs = usual
     }
 
-    /// The bar of the day and the log behind it, from the panel and from the window.
+    /// The bar of the day, small in the panel and with its log in the window.
     private static func logs(_ mode: String) async {
-        func photograph(_ name: String) async {
-            NotificationCenter.default.post(name: opensLog, object: nil)
-            for _ in 1...20 {
-                try? await Task.sleep(for: .milliseconds(50))
-                guard let popover = NSApp.windows.first(where: { $0.isVisible && $0.className.contains("Popover") }) else { continue }
-                log.append("\(name): popover on level \(popover.level.rawValue)")
-                try? await Task.sleep(for: .milliseconds(500))
-                await shoot(popover, name)
-                break
-            }
-            NotificationCenter.default.post(name: opensLog, object: nil)
-            try? await Task.sleep(for: .milliseconds(400))
-        }
+        let navigation = model.windows.navigation
         // By then the morning's sessions are in.
-        let yesterday = Calendar.current.date(byAdding: .day, value: -2, to: model.windows.navigation.today) ?? .now
-        model.windows.navigation.dayChanged(to: yesterday)
-        model.statusItem.togglePanel()
-        await shootOnPaper(model.statusItem.panelForSnapshot, "\(mode)-log-1-panel")
+        let before = Calendar.current.date(byAdding: .day, value: -2, to: navigation.today) ?? .now
+        navigation.dayChanged(to: before)
+        await panel("\(mode)-log-1-panel")
+        model.windows.showMain(.timer)
+        navigation.dayChanged(to: before)
+        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-log-2-page")
         for inOrder in [false, true] {
             Paths.defaults.set(inOrder, forKey: "logInOrder")
-            await photograph("\(mode)-log-\(inOrder ? 3 : 2)-popover")
+            navigation.showsLog = true
+            try? await Task.sleep(for: .milliseconds(700))
+            if let popover = NSApp.windows.first(where: { $0.isVisible && $0.className.contains("Popover") }) { await shoot(popover, "\(mode)-log-\(inOrder ? 4 : 3)-popover") } else { log.append("the log is not open") }
+            navigation.showsLog = false
+            try? await Task.sleep(for: .milliseconds(400))
         }
-        model.statusItem.togglePanel()
-        model.windows.showMain(.timer)
-        model.windows.navigation.dayChanged(to: yesterday)
-        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-log-4-page")
         model.windows.windowsForSnapshots.main?.close()
-        model.windows.navigation.dayChanged()
+        navigation.dayChanged()
     }
 
-    /// Counting up, in every place that shows it.
-    private static func stopwatches(_ mode: String) async {
+    /// No time limit, in every place that shows it.
+    private static func openEnded(_ mode: String) async {
         let focus = model.focus
-        focus.useStopwatch(true)
-        await panel("\(mode)-stopwatch-1-idle")
+        await panel("\(mode)-open-1-idle")
         focus.pick(model.history.categories[1].id)
         for (index, minutes) in [12.4, 83].enumerated() {
             Paths.clockOffset = -minutes * 60
-            focus.start(.focus, stopwatch: true, title: "Read chapter 4")
+            focus.start(.focus, openEnded: true, title: "Read chapter 4")
             Paths.clockOffset = 0
             focus.systemDidWake()
-            await panel("\(mode)-stopwatch-\(index + 2)-focus")
+            await panel("\(mode)-open-\(index + 2)-focus")
         }
         Paths.clockOffset = -31 * 60
-        focus.start(.shortBreak, stopwatch: true)
+        focus.start(.shortBreak, openEnded: true)
         Paths.clockOffset = 0
         focus.systemDidWake()
-        await panel("\(mode)-stopwatch-4-break")
+        await panel("\(mode)-open-4-break")
         model.windows.showMain(.timer)
-        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-stopwatch-5-page")
+        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-open-5-page")
         model.windows.windowsForSnapshots.main?.close()
         focus.stop()
         try? await Task.sleep(for: .milliseconds(600))
-        await shootOnPaper(model.alerts.popup.windowForSnapshot, "\(mode)-stopwatch-6-logged")
+        await shootOnPaper(model.alerts.popup.windowForSnapshot, "\(mode)-open-6-logged")
         focus.dismissReflection()
         focus.pick(nil)
         focus.title = ""
@@ -313,8 +300,8 @@ enum Snapshots {
         focus.pick(model.history.categories[0].id)
         focus.start(.focus, title: "Write the launch email")
         focus.setRemaining(17 * 60 + 24)
-        model.statusItem.togglePanel()
-        await shootOnPaper(model.statusItem.panelForSnapshot, "\(mode)-readme-panel", canvas: NSSize(width: 420, height: 580))
+        model.statusItem.togglePanel(whole: true)
+        await shootOnPaper(model.statusItem.panelForSnapshot, "\(mode)-readme-panel", canvas: NSSize(width: 400, height: 460))
         model.statusItem.togglePanel()
         focus.discard()
         await runOut(.focus, 8, title: "Write the launch email")
@@ -336,7 +323,23 @@ enum Snapshots {
             guard let window = model.windows.windowsForSnapshots.main else { continue }
             await shootOnPaper(window, "\(mode)-readme-\(page.rawValue)", canvas: NSSize(width: window.frame.width + 100, height: window.frame.height + 100))
         }
+        // The log of a day that is over, so that it is full at any time.
+        let navigation = model.windows.navigation
+        navigation.dayChanged(to: Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now)
+        model.windows.showMain(.timer)
+        Paths.defaults.set(false, forKey: "logInOrder")
+        navigation.showsLog = true
+        try? await Task.sleep(for: .milliseconds(700))
+        if let popover = NSApp.windows.first(where: { $0.isVisible && $0.className.contains("Popover") }) { await shootOnPaper(popover, "\(mode)-readme-log", canvas: NSSize(width: popover.frame.width + 60, height: popover.frame.height + 60)) }
+        navigation.showsLog = false
+        navigation.dayChanged()
         model.windows.windowsForSnapshots.main?.close()
+        focus.discard()
+        focus.start(.focus, title: "Write the launch email")
+        focus.setRemaining(17 * 60 + 24)
+        model.statusItem.togglePanel()
+        await shootOnPaper(model.statusItem.panelForSnapshot, "\(mode)-readme-card", canvas: NSSize(width: 400, height: 130))
+        model.statusItem.togglePanel()
         focus.discard()
         focus.pick(nil)
     }

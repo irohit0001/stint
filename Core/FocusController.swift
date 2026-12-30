@@ -89,7 +89,7 @@ import Observation
         engine = TimerEngine(planned: settings.prefs.preset.duration(of: .focus))
         settings.onChange { [weak self] old, new in
             guard let self, old.preset != new.preset || old.countsBreaksUp != new.countsBreaksUp || old.warnsBeforeEnd != new.warnsBeforeEnd || old.awayMinutes != new.awayMinutes || old.overtimeReminder != new.overtimeReminder else { return }
-            if engine.status == .idle, old.preset != new.preset, !engine.isStopwatch { engine.prepare(engine.phase, duration: new.preset.duration(of: engine.phase)) }
+            if engine.status == .idle, old.preset != new.preset, !engine.isOpenEnded { engine.prepare(engine.phase, duration: new.preset.duration(of: engine.phase)) }
             if engine.status == .idle, old.countsBreaksUp != new.countsBreaksUp, engine.phase.isBreak { lineUp(engine.phase) }
             plan()
             emit(.adjusted)
@@ -110,16 +110,16 @@ import Observation
     /// Past the end, whether there are reminders to come. They stop after three that nobody hears.
     var willRemind: Bool { remindAt != nil && unheard < Self.mostUnheard && !isAway }
 
-    /// False while commitment mode holds a focus session in place. It lets go when time is up, which a stopwatch never is.
+    /// False while commitment mode holds a focus session in place. It lets go when time is up, which it never is without a limit.
     var canInterrupt: Bool {
-        !(prefs.commitment && engine.phase == .focus && !engine.isStopwatch && (engine.status == .running || engine.status == .paused))
+        !(prefs.commitment && engine.phase == .focus && !engine.isOpenEnded && (engine.status == .running || engine.status == .paused))
     }
 
     /// What the main button does to it. Nobody pauses a break they are only timing: they are back.
-    var endsOnToggle: Bool { engine.isStopwatch && engine.phase.isBreak && engine.status == .running }
+    var endsOnToggle: Bool { engine.isOpenEnded && engine.phase.isBreak && engine.status == .running }
 
     /// Only an end can be put off.
-    var canExtend: Bool { engine.isActive && !engine.isStopwatch }
+    var canExtend: Bool { engine.isActive && !engine.isOpenEnded }
 
     /// Whether there is something to move on from. A break can be passed over before it starts.
     var canSkip: Bool { engine.isActive ? canInterrupt : engine.phase.isBreak }
@@ -141,13 +141,13 @@ import Observation
         begin()
     }
 
-    /// Starts a given phase right away, closing whatever is running. With the stopwatch it has no end.
-    func start(_ phase: Phase, minutes: Int? = nil, stopwatch: Bool = false, title: String? = nil, categoryID: UUID?? = nil) {
+    /// Starts a given phase right away, closing whatever is running. Open-ended, it goes on until the user stops it.
+    func start(_ phase: Phase, minutes: Int? = nil, openEnded: Bool = false, title: String? = nil, categoryID: UUID?? = nil) {
         guard canInterrupt else { return }
         if engine.isActive { close(at: now, natural: false, movingOn: phase.isBreak) }
         if let title { self.title = title }
         if let categoryID { pick(categoryID) }
-        lineUp(phase, duration: minutes.map { TimeInterval($0) * 60 }, stopwatch: stopwatch)
+        lineUp(phase, duration: minutes.map { TimeInterval($0) * 60 }, openEnded: openEnded)
         start()
     }
 
@@ -201,13 +201,13 @@ import Observation
     }
 
     func extend(minutes: Int) {
-        guard !engine.isStopwatch else { return }
+        guard !engine.isOpenEnded else { return }
         engine.extend(by: TimeInterval(minutes) * 60, at: now, countingOvertime: countsOvertime)
         settle(.adjusted)
     }
 
     func setRemaining(_ seconds: TimeInterval) {
-        guard !engine.isStopwatch, engine.status == .idle || canInterrupt || seconds >= engine.remaining(at: now) else { return }
+        guard !engine.isOpenEnded, engine.status == .idle || canInterrupt || seconds >= engine.remaining(at: now) else { return }
         engine.setRemaining(seconds, at: now, countingOvertime: countsOvertime)
         settle(.adjusted)
     }
@@ -219,23 +219,17 @@ import Observation
         changed()
     }
 
-    /// Chooses what comes next while nothing is running. The stopwatch stays, unless it was only there because breaks use it.
+    /// Chooses what comes next while nothing is running.
     func prepare(_ phase: Phase) {
         guard engine.status == .idle else { return }
-        lineUp(phase, stopwatch: engine.isStopwatch && !(engine.phase.isBreak && prefs.countsBreaksUp))
+        lineUp(phase)
         settle(.adjusted)
     }
 
-    /// Switches between the timer and the stopwatch. What is running already can only lose its end.
-    func useStopwatch(_ wanted: Bool) {
-        guard wanted != engine.isStopwatch else { return }
-        if engine.status == .idle {
-            let phase = engine.phase
-            engine.prepare(phase, duration: wanted ? TimerEngine.noEnd : prefs.preset.duration(of: phase))
-        } else {
-            guard wanted, canInterrupt else { return }
-            engine.removeEnd(at: now, countingOvertime: countsOvertime)
-        }
+    /// Lets what is running go on until the user stops it.
+    func removeLimit() {
+        guard engine.isActive, !engine.isOpenEnded, canInterrupt else { return }
+        engine.removeEnd(at: now, countingOvertime: countsOvertime)
         settle(.adjusted)
     }
 
@@ -245,10 +239,10 @@ import Observation
         settle(.adjusted)
     }
 
-    private func lineUp(_ phase: Phase, duration: TimeInterval? = nil, stopwatch: Bool = false) {
+    private func lineUp(_ phase: Phase, duration: TimeInterval? = nil, openEnded: Bool = false) {
         // Going on without the long break still ends its cycle.
         if phase == .focus, engine.finishedInCycle >= prefs.preset.sessionsPerCycle { engine.resetCycle() }
-        let isOpen = stopwatch || duration == nil && phase.isBreak && prefs.countsBreaksUp
+        let isOpen = openEnded || duration == nil && phase.isBreak && prefs.countsBreaksUp
         engine.prepare(phase, duration: isOpen ? TimerEngine.noEnd : min(TimerEngine.longest, max(TimerEngine.shortest, duration ?? prefs.preset.duration(of: phase))))
     }
 
@@ -388,7 +382,7 @@ import Observation
     /// Writes the phase to the history and lines up the next one. Leaves the timer idle.
     private func close(at date: Date, natural: Bool, movingOn: Bool) {
         guard let done = engine.finish(at: date, countingOvertime: countsOvertime, keepsCycle: movingOn, preset: prefs.preset) else { return }
-        if engine.phase.isBreak { lineUp(engine.phase) }      // it may be one for the stopwatch
+        if engine.phase.isBreak { lineUp(engine.phase) }      // breaks may have no time limit
         var session: Session?
         if done.active >= Self.shortestKept {
             let kept = Session(
@@ -426,9 +420,9 @@ import Observation
         let watches = prefs.awayMinutes > 0 && engine.phase == .focus && (engine.status == .running || isOver && countsOvertime)
         checkAwayAt = watches ? date + TimeInterval(prefs.awayMinutes * 60) : nil
         if !watches, !isShut { engine.comeBack(at: date) }      // or nobody would notice the return
-        saveAt = isOver && !isAway || engine.isStopwatch && engine.status == .running ? date + Self.saveGap : nil
+        saveAt = isOver && !isAway || engine.isOpenEnded && engine.status == .running ? date + Self.saveGap : nil
         remindAt = isOver && prefs.overtimeReminder > 0 ? remindAt ?? date + reminderGap : nil
-        lapsesAt = engine.status == .idle && engine.phase.isBreak ? date + (engine.isStopwatch ? prefs.preset.duration(of: engine.phase) : engine.planned) : nil
+        lapsesAt = engine.status == .idle && engine.phase.isBreak ? date + (engine.isOpenEnded ? prefs.preset.duration(of: engine.phase) : engine.planned) : nil
         if !isOver { (keepsGoing, unheard) = (false, 0) }
         schedule()
     }
@@ -470,7 +464,7 @@ import Observation
             settle(.adjusted)
         } else if let started = engine.startedAt, environment.bootTime() > started {
             // The Mac went down mid-session: count up to the restart at most.
-            let last = engine.status == .overtime || engine.isStopwatch ? saved.date : engine.endsAt
+            let last = engine.status == .overtime || engine.isOpenEnded ? saved.date : engine.endsAt
             close(at: min(last ?? date, environment.bootTime()), natural: false, movingOn: false)
             lineUp(.focus)
             settle(.stopped)

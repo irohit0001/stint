@@ -89,8 +89,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func stopTimer() { model.focus.stop() }
     @objc func extendTimer() { model.focus.extend(minutes: 5) }
     @objc func startBreak() { model.focus.start(.shortBreak) }
-    @objc func startOpenBreak() { model.focus.start(.shortBreak, stopwatch: true) }
-    @objc func switchToStopwatch() { model.focus.useStopwatch(true) }
+    @objc func startOpenBreak() { model.focus.start(.shortBreak, openEnded: true) }
+    @objc func startOpenFocus() { model.focus.start(.focus, openEnded: true) }
+    @objc func removeLimit() { model.focus.removeLimit() }
 }
 
 extension AppDelegate: NSMenuItemValidation {
@@ -110,8 +111,9 @@ extension AppDelegate: NSMenuItemValidation {
             return focus.canSkip
         case #selector(stopTimer): return engine.isActive && focus.canInterrupt
         case #selector(extendTimer): return focus.canExtend
-        case #selector(switchToStopwatch): return focus.canExtend && focus.canInterrupt
-        case #selector(startOpenBreak): return focus.canInterrupt && !(engine.isActive && engine.isStopwatch && engine.phase.isBreak)
+        case #selector(removeLimit): return focus.canExtend && focus.canInterrupt
+        case #selector(startOpenFocus): return focus.canInterrupt && !(engine.isActive && engine.isOpenEnded && engine.phase == .focus)
+        case #selector(startOpenBreak): return focus.canInterrupt && !(engine.isActive && engine.isOpenEnded && engine.phase.isBreak)
         case #selector(startBreak): return focus.canInterrupt && !engine.phase.isBreak || engine.status == .idle
         default: return true
         }

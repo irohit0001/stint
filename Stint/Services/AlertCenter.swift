@@ -63,9 +63,9 @@ import Observation
             question = automatic ? .away : nil
             show(question)
         case .finished(let phase, let natural, let session):
-            ended = natural || session?.isStopwatch == true ? (phase, session) : nil
+            ended = natural || session?.isOpenEnded == true ? (phase, session) : nil
         case .started, .stopped:
-            let answered = question == .timeUp || ended?.session?.isStopwatch == true      // only the user stops a stopwatch
+            let answered = question == .timeUp || ended?.session?.isOpenEnded == true      // only the user ends those
             question = nil
             ringer.stop()
             guard let ended else { return show(nil) }
@@ -91,7 +91,7 @@ import Observation
         let length = DurationFormat.short(session?.active ?? 0), engine = focus.engine
         let until = engine.endsAt?.formatted(date: .omitted, time: .shortened) ?? ""
         let next = switch (engine.status, engine.phase) {
-        case (.running, _) where engine.isStopwatch: "\(engine.phaseName), counting up"
+        case (.running, _) where engine.isOpenEnded: "\(engine.phaseName), no time limit"
         case (.running, .focus): "Focus until \(until)"
         case (.running, _): "Break until \(until)"
         default: "\(DurationFormat.short(history.sessions(from: Calendar.current.startOfDay(for: .now)).reduce(0) { $0 + $1.active })) of focus today"
@@ -137,7 +137,7 @@ import Observation
     private func stayAwake() {
         // A locked or sleeping Mac pauses focus, so only a break has to outlast one, unless the user turned that off.
         let engine = focus.engine
-        let wanted = !engine.isStopwatch && (engine.phase.isBreak || !settings.prefs.pausesOnSleep) && (engine.status == .running || engine.status == .overtime && focus.willRemind)
+        let wanted = !engine.isOpenEnded && (engine.phase.isBreak || !settings.prefs.pausesOnSleep) && (engine.status == .running || engine.status == .overtime && focus.willRemind)
         if wanted, awake == nil {
             awake = ProcessInfo.processInfo.beginActivity(options: .idleSystemSleepDisabled, reason: "To ring when time is up")
         } else if !wanted, let awake {

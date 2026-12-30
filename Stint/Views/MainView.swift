@@ -69,11 +69,10 @@ struct TimerPage: View {
                         PhaseMenu()
                         CycleDots(focus: focus, total: model.settings.prefs.preset.sessionsPerCycle, tint: tint)
                     }
-                    if engine.status == .idle { ModePicker(focus: focus).frame(width: 220) }
-                    Dial(focus: focus, tint: tint, size: min(320, max(220, area.size.height - 360)))
+                    Dial(focus: focus, tint: tint, size: min(320, max(220, area.size.height - 340)))
                     VStack(spacing: 16) {
                         if engine.phase == .focus { TaskField(focus: focus, history: model.history) }
-                        TimerButtons(focus: focus)
+                        TimerButtons(focus: focus, isRoomy: true)
                         if model.settings.prefs.asksForReflection, let last = focus.lastFocus, engine.phase.isBreak || engine.status == .idle { ReflectionCard(focus: focus, session: last).id(last.id) }
                         DaySummary(day: model.windows.navigation.today).padding(.top, 6)
                     }
@@ -81,6 +80,7 @@ struct TimerPage: View {
                 }
                 .padding(24)
                 .frame(maxWidth: .infinity, minHeight: area.size.height)
+                .startsWithoutFocus(again: engine.phase)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -90,8 +90,8 @@ struct TimerPage: View {
                 Button("Add 5 Minutes", systemImage: "goforward.5") { focus.extend(minutes: 5) }.disabled(!focus.canExtend)
                 Menu("More", systemImage: "ellipsis") {
                     Button("Take a Break Now") { focus.start(.shortBreak) }.disabled(!focus.canInterrupt)
-                    Button("Take a Break with the Stopwatch") { focus.start(.shortBreak, stopwatch: true) }.disabled(!focus.canInterrupt)
-                    Button("Switch to Stopwatch") { focus.useStopwatch(true) }.disabled(!focus.canExtend || !focus.canInterrupt)
+                    Button("Break with No Time Limit") { focus.start(.shortBreak, openEnded: true) }.disabled(!focus.canInterrupt)
+                    Button("Remove Time Limit") { focus.removeLimit() }.disabled(!focus.canExtend || !focus.canInterrupt)
                     Divider()
                     Button("Discard Without Saving") { focus.discard() }.disabled(!engine.isActive || !focus.canInterrupt)
                 }

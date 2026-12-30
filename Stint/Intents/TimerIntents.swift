@@ -15,12 +15,12 @@ struct StartFocus: AppIntent {
     @Parameter(title: "Minutes", inclusiveRange: (1, 180)) var minutes: Int?
     @Parameter(title: "Title") var name: String?
     @Parameter(title: "Category") var category: CategoryEntity?
-    @Parameter(title: "Use the stopwatch", description: "Counts up until you stop it, and never rings.", default: false) var isOpen: Bool
+    @Parameter(title: "No time limit", description: "Goes on until you stop it, and never rings.", default: false) var isOpen: Bool
 
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
         let focus = AppModel.ready.focus
         guard focus.canInterrupt else { throw IntentProblem.committed }
-        focus.start(.focus, minutes: minutes, stopwatch: isOpen, title: name, categoryID: category.map { .some($0.id) })
+        focus.start(.focus, minutes: minutes, openEnded: isOpen, title: name, categoryID: category.map { .some($0.id) })
         return .result(dialog: "Focus \(focus.endTime).")
     }
 }
@@ -31,12 +31,12 @@ struct StartBreak: AppIntent {
     static var parameterSummary: some ParameterSummary { Summary("Take a break for \(\.$minutes) minutes") { \.$isOpen } }
 
     @Parameter(title: "Minutes", inclusiveRange: (1, 180)) var minutes: Int?
-    @Parameter(title: "Use the stopwatch", description: "Counts up until you stop it, and never rings.", default: false) var isOpen: Bool
+    @Parameter(title: "No time limit", description: "Goes on until you stop it, and never rings.", default: false) var isOpen: Bool
 
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
         let focus = AppModel.ready.focus
         guard focus.canInterrupt else { throw IntentProblem.committed }
-        focus.start(.shortBreak, minutes: minutes, stopwatch: isOpen)
+        focus.start(.shortBreak, minutes: minutes, openEnded: isOpen)
         return .result(dialog: "Break \(focus.endTime).")
     }
 }
@@ -50,7 +50,7 @@ struct PauseTimer: AppIntent {
         guard focus.engine.status == .running else { throw IntentProblem.notRunning }
         guard focus.canInterrupt else { throw IntentProblem.committed }
         focus.pause()
-        return .result(dialog: focus.engine.isStopwatch ? "Paused after \(DurationFormat.short(focus.engine.elapsed(at: .now)))." : "Paused with \(DurationFormat.short(focus.engine.remaining(at: .now))) left.")
+        return .result(dialog: focus.engine.isOpenEnded ? "Paused after \(DurationFormat.short(focus.engine.elapsed(at: .now)))." : "Paused with \(DurationFormat.short(focus.engine.remaining(at: .now))) left.")
     }
 }
 
@@ -160,5 +160,5 @@ struct LogSession: AppIntent {
 }
 
 private extension FocusController {
-    var endTime: String { engine.isStopwatch ? "until you stop it" : "until \((engine.endsAt ?? .now).formatted(date: .omitted, time: .shortened))" }
+    var endTime: String { engine.isOpenEnded ? "until you stop it" : "until \((engine.endsAt ?? .now).formatted(date: .omitted, time: .shortened))" }
 }

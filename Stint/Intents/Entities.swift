@@ -91,7 +91,7 @@ nonisolated enum IntentProblem: Error, CustomLocalizedStringResourceConvertible 
         switch self {
         case .committed: "Commitment mode is on, so this focus session has to finish first."
         case .notRunning: "The timer isn't running."
-        case .noEnd: "The stopwatch has no end to move."
+        case .noEnd: "There is no time limit to change."
         }
     }
 }

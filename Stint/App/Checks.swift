@@ -147,13 +147,15 @@ enum Checks {
                     try await siteBlocking()
                 }
                 if part == "log" { try await dayLog() }
+                if part == "keyboard" { try await keyboard() }
                 if part == nil || part == "windows" {
                     try await panel()
                     try await popup()
-                    try await stopwatch()
+                    try await openEnded()
                     try await mouse()
                     try await dayLog()
                     try await card()
+                    try await keyboard()
                     try await note()
                 }
             } catch { check("ran to the end", false, error) }
@@ -598,9 +600,10 @@ enum Checks {
         func send(_ kind: NSEvent.EventType, _ x: Double, _ y: Double) async throws { try await Self.send(kind, x, y, to: window) }
         func click(_ x: Double, _ y: Double, times: Int = 1) async throws { try await Self.click(x, y, times: times, in: window) }
         /// Where a minute mark sits on the ring.
-        func mark(_ minutes: Double) -> (Double, Double) { (152 + 96.5 * sin(minutes / 30 * .pi), 155.5 + mode - 96.5 * cos(minutes / 30 * .pi)) }
-        /// The choice between timer and stopwatch, which moves everything below it down until the timer starts.
-        let mode = 38.0
+        func mark(_ minutes: Double) -> (Double, Double) {
+            let dial = onGlass("dial"), radius = dial.width / 2 - dial.width * 0.045 * 0.9
+            return (dial.midX + radius * sin(minutes / 30 * .pi), dial.midY - radius * cos(minutes / 30 * .pi))
+        }
 
         try await send(.leftMouseDown, mark(25).0, mark(25).1)
         for minutes in stride(from: 26.0, through: 40, by: 2) { try await send(.leftMouseDragged, mark(minutes).0, mark(minutes).1) }
@@ -617,17 +620,17 @@ enum Checks {
         try await send(.leftMouseUp, mark(-15).0, mark(-15).1)
         check("and back again", focus.engine.planned == 45 * 60, focus.engine.planned / 60)
 
-        try await click(152, 155 + mode)
+        try await press("dial", in: window)
         check("A click in the middle of the dial changes nothing", focus.engine.planned == 45 * 60 && focus.engine.status == .idle, focus.engine)
-        try await click(152, 340 + mode)
+        try await press("main", in: window)
         check("Clicking the main button starts", focus.engine.status == .running, focus.engine.status)
-        try await click(152, 340)
+        try await press("main", in: window)
         check("and pauses", focus.engine.status == .paused, focus.engine.status)
-        try await click(268, 340)
+        try await press("skip", in: window)
         check("The button on the right moves on to the break", focus.engine.phase.isBreak && focus.engine.status == .running, focus.engine)
         focus.discard()
         try await Task.sleep(for: .milliseconds(250))
-        try await click(152, 340 + mode, times: 2)
+        try await press("main", times: 2, in: window)
         check("A double-click on the main button counts once", focus.engine.status == .running, focus.engine.status)
         try await click(152, -3)
         check("A click beside the glass closes the panel", model.statusItem.panelForSnapshot == nil)
@@ -644,14 +647,14 @@ enum Checks {
         guard let window = model.statusItem.panelForSnapshot else { return check("The card opens", false) }
         let small = window.frame, edges = GlassPanel.margins
         check("While the timer runs, a small card opens", small.height - edges.top - edges.bottom < 70, small)
-        try await click(31, 30, in: window)
+        try await press("pause", in: window)
         check("Its first button pauses", focus.engine.status == .paused, focus.engine.status)
-        try await click(31, 30, in: window)
+        try await press("pause", in: window)
         check("and goes on", focus.engine.status == .running, focus.engine.status)
-        try await click(230, 30, in: window)
+        try await press("time", in: window)
         try await Task.sleep(for: .milliseconds(300))
-        check("A click on the time shows everything, in the same place", window.frame.height > 400 && window.frame.maxY == small.maxY && window.frame.midX == small.midX && model.statusItem.panelForSnapshot === window, (small, window.frame))
-        try await click(152, 340, in: window)
+        check("A click on the time shows everything, in the same place", window.frame.height > 300 && window.frame.maxY == small.maxY && window.frame.midX == small.midX && model.statusItem.panelForSnapshot === window, (small, window.frame))
+        try await press("main", in: window)
         check("which works like before", focus.engine.status == .paused, focus.engine.status)
         focus.resume()
         model.statusItem.togglePanel()
@@ -662,36 +665,47 @@ enum Checks {
         Paths.clockOffset = 0
         model.statusItem.togglePanel()
         try await Task.sleep(for: .milliseconds(400))
-        if let window = model.statusItem.panelForSnapshot { try await click(79, 30, in: window) }
+        if let window = model.statusItem.panelForSnapshot { try await press("stop", in: window) }
         check("Its second button stops, saves and closes it", focus.engine.status == .idle && model.statusItem.panelForSnapshot == nil && model.history.sessions(focusOnly: false).count == before + 1, focus.engine.status)
 
         model.settings.prefs.commitment = true
         focus.start(.focus)
         model.statusItem.togglePanel()
         try await Task.sleep(for: .milliseconds(400))
-        if let window = model.statusItem.panelForSnapshot { try await click(31, 30, in: window); try await click(79, 30, in: window) }
+        if let window = model.statusItem.panelForSnapshot { try await press("pause", in: window); try await press("stop", in: window) }
         check("Commitment mode holds against the card", focus.engine.status == .running && model.statusItem.panelForSnapshot != nil, focus.engine.status)
         model.settings.prefs.commitment = false
         focus.discard()
         try await Task.sleep(for: .milliseconds(200))
-        check("With the timer stopped elsewhere, it turns into the whole panel", (model.statusItem.panelForSnapshot?.frame.height ?? 0) > 400, model.statusItem.panelForSnapshot?.frame as Any)
+        check("With the timer stopped elsewhere, it turns into the whole panel", (model.statusItem.panelForSnapshot?.frame.height ?? 0) > 300, model.statusItem.panelForSnapshot?.frame as Any)
         model.statusItem.togglePanel()
         check("Every colour can be read on the capsule", Palette.allCases.allSatisfy { TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color)) >= 4.5 }, Palette.allCases.map { "\($0) \(TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color)))" })
     }
 
-    /// Where the bar of the day and the choice in its log are, from the top left of their windows.
-    static var bar = CGRect.zero, arrange = CGRect.zero
+    /// Where things are that the checks click on, from the top left of their windows.
+    static var spots: [String: CGRect] = [:]
+    static var titleHasKeyboard = false
 
-    /// The bar of the day opens its log, which stays open together with the panel while it is used.
+    /// The same, from the top left of the glass.
+    private static func onGlass(_ name: String) -> CGRect { (spots[name] ?? .zero).offsetBy(dx: -GlassPanel.margins.leading, dy: -GlassPanel.margins.top) }
+
+    private static func press(_ name: String, at x: Double = 0.5, times: Int = 1, in window: NSWindow) async throws {
+        let place = onGlass(name)
+        if spots[name] == nil { check("\(name) is there to click on", false) }
+        try await click(place.minX + place.width * x, place.midY, times: times, in: window)
+    }
+
+    /// The bar in the menu bar leads to the app, where the log of the day opens.
     private static func dayLog() async throws {
-        func settle() async throws { try await Task.sleep(for: .milliseconds(600)) }
+        func settle() async throws { try await Task.sleep(for: .milliseconds(700)) }
         func popover() -> NSWindow? { NSApp.windows.first { $0.isVisible && $0.className.contains("Popover") } }
-        func press(_ place: CGPoint, in window: NSWindow) async throws {
-            let edges = GlassPanel.margins
-            try await click(place.x - edges.leading, place.y - edges.top, in: window)
-        }
-        // The bar has to cope with any number of categories, so the panel is drawn with none and with one more each time.
+        // Like any popover, it closes when something else is clicked, and someone may be using the Mac. So this waits for a quiet moment.
+        func sinceClick() -> Double { min(CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .leftMouseDown), CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .rightMouseDown)) }
+        let windows = model.windows
+
+        // The bar has to cope with any number of categories, so both places are drawn with one more each time.
         var made: [Session] = []
+        windows.showMain(.timer)
         for category in model.history.categories.map({ UUID?.some($0.id) }) + [nil] {
             let now = Date.now
             made.append(Session(phase: .focus, categoryID: category, start: now - 120, end: now, active: 120, planned: 1500, completed: false, updated: now, device: model.history.device))
@@ -700,37 +714,77 @@ enum Checks {
             try await Task.sleep(for: .milliseconds(150))
             model.statusItem.togglePanel()
         }
-        check("The bar takes any number of categories", made.count > 3 && model.log(of: model.windows.navigation.today).focus.count == made.count, made.count)
+        check("The bar takes any number of categories", made.count > 3 && model.log(of: windows.navigation.today).focus.count == made.count, made.count)
+        windows.windowsForSnapshots.main?.close()
 
-        Paths.defaults.set(false, forKey: "logInOrder")
-        model.statusItem.togglePanel()
-        try await settle()
-        guard let panel = model.statusItem.panelForSnapshot else { return check("The panel opens", false) }
-        // Like any popover, it closes when something else is clicked, and someone may be using the Mac. So this waits for a quiet moment.
-        func sinceClick() -> Double { min(CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .leftMouseDown), CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: .rightMouseDown)) }
-        var opened = false, arranged = false
+        var led = false, opened = false, arranged = false
         for _ in 1...8 {
-            (opened, arranged) = (false, false)
-            try await press(CGPoint(x: bar.midX, y: bar.midY), in: panel)
+            (led, opened, arranged) = (false, false, false)
+            Paths.defaults.set(false, forKey: "logInOrder")
+            model.statusItem.togglePanel()
             try await settle()
+            guard let panel = model.statusItem.panelForSnapshot else { return check("The panel opens", false) }
+            try await press("line", in: panel)
+            try await settle()
+            led = model.statusItem.panelForSnapshot == nil && windows.windowsForSnapshots.main != nil && windows.navigation.page == .timer
             opened = popover() != nil
             if let log = popover() {
-                try await press(CGPoint(x: arrange.maxX - 20, y: arrange.midY), in: log)
+                try await press("arrange", at: 0.8, in: log)
                 try await settle()
-                arranged = Paths.defaults.bool(forKey: "logInOrder") && popover() === log && model.statusItem.panelForSnapshot === panel
+                arranged = Paths.defaults.bool(forKey: "logInOrder") && popover() === log
             }
-            if opened && arranged || sinceClick() > 2.5 { break }
-            if popover() != nil { try await press(CGPoint(x: bar.midX, y: bar.midY), in: panel) }
-            Paths.defaults.set(false, forKey: "logInOrder")
+            if arranged || sinceClick() > 3 { break }
+            windows.windowsForSnapshots.main?.close()
             try await Task.sleep(for: .seconds(1))
         }
-        check("A click on the bar opens the log", opened, (bar, sinceClick()))
-        check("It can be put in order, and the panel stays", arranged, (arrange, sinceClick()))
-        model.statusItem.togglePanel()
+        check("A click on the bar in the panel leads to the app", led)
+        check("where the log opens", opened, sinceClick())
+        check("and can be put in order", arranged, (spots["arrange"] as Any, sinceClick()))
+        windows.windowsForSnapshots.main?.close()
         try await settle()
-        check("It closes with the panel", popover() == nil)
+        check("It closes with the window", popover() == nil)
+        windows.showMain(.timer)
+        try await settle()
+        check("and doesn't come back by itself", popover() == nil && !windows.navigation.showsLog)
+        windows.windowsForSnapshots.main?.close()
         made.forEach { model.history.delete($0) }
         Paths.defaults.set(false, forKey: "logInOrder")
+    }
+
+    /// App windows that behave as if they were in front.
+    static var wantsFrontWindow = false
+
+    /// With keyboard navigation turned on, macOS gives the keyboard to the first control of a window, and outlines it. That was the title above
+    /// the ring: when the window opened, and when a break took away the field someone was typing in.
+    private static func keyboard() async throws {
+        let focus = model.focus
+        func settle() async throws { try await Task.sleep(for: .milliseconds(500)) }
+        func field(in view: NSView?) -> NSTextField? {
+            guard let view else { return nil }
+            if let field = view as? NSTextField, field.isEditable { return field }
+            return view.subviews.lazy.compactMap { field(in: $0) }.first
+        }
+        focus.discard()
+        focus.dismissReflection()
+        focus.prepare(.focus)
+        wantsFrontWindow = true
+        defer { wantsFrontWindow = false }
+        for place in ["window", "panel"] {
+            if place == "window" { model.windows.showMain(.timer) } else { model.statusItem.togglePanel(whole: true) }
+            try await settle()
+            guard let window = place == "window" ? model.windows.windowsForSnapshots.main : model.statusItem.panelForSnapshot, let title = field(in: window.contentView) else { check("The \(place) has a title field", false); continue }
+            check("The keyboard is with nothing when the \(place) opens", !titleHasKeyboard, window.firstResponder as Any)
+            window.makeFirstResponder(title)
+            try await settle()
+            check("A click into the field works", window.firstResponder is NSTextView, window.firstResponder as Any)
+            focus.start(.shortBreak)
+            try await settle()
+            check("nor with the title when a break takes the field away", !titleHasKeyboard, window.firstResponder as Any)
+            focus.discard()
+            focus.prepare(.focus)
+            if place == "window" { window.close() } else { model.statusItem.togglePanel() }
+            try await settle()
+        }
     }
 
     /// Points from the top left of the glass.
@@ -925,21 +979,21 @@ enum Checks {
         model.settings.prefs.ambience = .none
     }
 
-    /// A stopwatch logs, and keeps out of the way while it does.
-    private static func stopwatch() async throws {
+    /// Without a time limit it logs, and keeps out of the way while it does.
+    private static func openEnded() async throws {
         let focus = model.focus, alerts = model.alerts
         func settle() async throws { try await Task.sleep(for: .milliseconds(500)) }
         focus.discard()
         focus.dismissReflection()
         try await settle()
         model.settings.prefs.fullScreenBreak = true
-        let before = model.history.sessions(focusOnly: false).count(where: \.isStopwatch)
+        let before = model.history.sessions(focusOnly: false).count(where: \.isOpenEnded)
         Paths.clockOffset = -42 * 60
         model.perform(.openBreak)
         Paths.clockOffset = 0
         focus.systemDidWake()
         try await settle()
-        check("A break with the stopwatch goes on for 42 minutes without a word", focus.engine.status == .running && focus.engine.isStopwatch && alerts.card == nil && alerts.popup.windowForSnapshot == nil
+        check("A break with no time limit goes on for 42 minutes without a word", focus.engine.status == .running && focus.engine.isOpenEnded && alerts.card == nil && alerts.popup.windowForSnapshot == nil
               && !alerts.ringer.isRinging && model.breakScreen.windowForSnapshot == nil, (focus.engine, alerts.card as Any))
         check("and lets the Mac sleep", alerts.awake == nil)
         await refuses("It has no end to put off") { _ = try await AddTime().perform() }
@@ -947,26 +1001,26 @@ enum Checks {
         check("Shortcuts can read it", state?.phase == "Break" && state?.minutesSoFar == 42 && state?.minutesLeft == 0 && state?.endsAt == nil, state as Any)
         AppLink.perform(.setRunning(false))
         try await settle()
-        let log = model.history.sessions(focusOnly: false).filter(\.isStopwatch)
+        let log = model.history.sessions(focusOnly: false).filter(\.isOpenEnded)
         check("Stopping it writes it down", focus.engine.status == .idle && log.count == before + 1 && log[0].phaseName == "Break" && abs(log[0].active - 42 * 60) < 2, log)
         check("and says so without ringing", alerts.card == .logged("42m break logged", next: "\(DurationFormat.short(model.history.sessions(from: Calendar.current.startOfDay(for: .now)).reduce(0) { $0 + $1.active })) of focus today") && !alerts.ringer.isRinging, alerts.card as Any)
 
         focus.start(.shortBreak)
         try await settle()
         check("A timed break fills the screen, if set that way", model.breakScreen.windowForSnapshot != nil && alerts.awake != nil)
-        focus.useStopwatch(true)
+        focus.removeLimit()
         try await settle()
-        check("which ends when it becomes a stopwatch", focus.engine.isStopwatch && model.breakScreen.windowForSnapshot == nil && alerts.awake == nil)
+        check("which ends when it loses its time limit", focus.engine.isOpenEnded && model.breakScreen.windowForSnapshot == nil && alerts.awake == nil)
         focus.discard()
         model.settings.prefs.fullScreenBreak = false
 
         let rest = StartBreak(); rest.isOpen = true
         _ = try await rest.perform()
-        check("Start Break with the stopwatch", focus.engine.isStopwatch && focus.engine.phase == .shortBreak && focus.engine.status == .running, focus.engine)
+        check("Start Break with no time limit", focus.engine.isOpenEnded && focus.engine.phase == .shortBreak && focus.engine.status == .running, focus.engine)
         model.open(URL(string: "stint://start?minutes=0&title=Read")!)
-        check("stint://start?minutes=0", focus.engine.isStopwatch && focus.engine.phase == .focus && focus.title == "Read", focus.engine)
+        check("stint://start?minutes=0", focus.engine.isOpenEnded && focus.engine.phase == .focus && focus.title == "Read", focus.engine)
         AppLink.perform(.toggle)
-        check("Focus on the stopwatch can pause", focus.engine.status == .paused, focus.engine)
+        check("Focus with no time limit can pause", focus.engine.status == .paused, focus.engine)
         focus.discard()
         focus.title = ""
     }
