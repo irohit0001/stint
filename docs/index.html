@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stint — A focus timer that waits for you</title>
-  <meta name="description" content="Stint is a focus timer for the Mac menu bar. It rings when time is up, keeps counting until you choose, and saves every session. Free and open source.">
+  <meta name="description" content="Stint is a free, open-source focus timer for the Mac menu bar. It rings when time is up, keeps counting until you choose, and saves every session so you can see where your time went.">
   <meta name="author" content="Rohit Deshmukh">
   <link rel="canonical" href="https://stint.seerohit.works/">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stint">
   <meta property="og:title" content="Stint — A focus timer that waits for you">
-  <meta property="og:description" content="It lives in your Mac menu bar, rings when time is up, and keeps counting until you choose what comes next.">
+  <meta property="og:description" content="Some days, starting is the hard part. Stint sits quietly in your Mac menu bar, keeps the time, and waits for your call.">
   <meta property="og:url" content="https://stint.seerohit.works/">
   <meta property="og:image" content="https://stint.seerohit.works/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="Stint, a focus timer for the Mac menu bar, shown with its light timer panel and time is up popup.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Stint — A focus timer that waits for you">
-  <meta name="twitter:description" content="A quiet focus timer for the Mac menu bar. Rings when time is up, then waits for your call.">
+  <meta name="twitter:description" content="A quiet focus timer for the Mac menu bar. It rings when time is up, then waits for your call.">
   <meta name="twitter:image" content="https://stint.seerohit.works/og-image.png">
 
   <meta name="theme-color" content="#F4EFE7" media="(prefers-color-scheme: light)">
@@ -46,7 +46,34 @@
     })();
   </script>
   <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/assets/css/home.css">
   <script src="/assets/js/app.js" defer></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Stint",
+      "description": "A free, open-source focus timer for the Mac menu bar. It rings when time is up, keeps counting until you choose, and saves every session.",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "macOS 27.3 or later",
+      "softwareVersion": "1.2",
+      "fileSize": "2.1 MB",
+      "license": "https://opensource.org/license/mit",
+      "downloadUrl": "https://github.com/irohit0001/stint/releases/download/v1.2/Stint-1.2.dmg",
+      "codeRepository": "https://github.com/irohit0001/stint",
+      "url": "https://stint.seerohit.works/",
+      "author": {
+        "@type": "Person",
+        "name": "Rohit Deshmukh",
+        "url": "https://www.shipwithrohit.app"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -60,9 +87,9 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Primary">
-        <a class="nav-link" href="#loop">The loop</a>
         <a class="nav-link" href="#features">Features</a>
-        <a class="nav-link" href="#screens">Screens</a>
+        <a class="nav-link" href="#screens">Inside Stint</a>
+        <a class="nav-link" href="#anywhere">Anywhere</a>
         <a class="nav-link" href="#install">Install</a>
       </nav>
 
@@ -88,9 +115,9 @@
   <div class="mobile-menu" id="mobile-menu" hidden>
     <div class="mobile-menu-art" aria-hidden="true"></div>
     <nav class="mobile-nav" aria-label="Mobile">
-      <a class="mobile-link" href="#loop" style="--i:0"><span class="mobile-index">01</span><span>The loop</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
-      <a class="mobile-link" href="#features" style="--i:1"><span class="mobile-index">02</span><span>Features</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
-      <a class="mobile-link" href="#screens" style="--i:2"><span class="mobile-index">03</span><span>Screens</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
+      <a class="mobile-link" href="#features" style="--i:0"><span class="mobile-index">01</span><span>Features</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
+      <a class="mobile-link" href="#screens" style="--i:1"><span class="mobile-index">02</span><span>Inside Stint</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
+      <a class="mobile-link" href="#anywhere" style="--i:2"><span class="mobile-index">03</span><span>Start from anywhere</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
       <a class="mobile-link" href="#install" style="--i:3"><span class="mobile-index">04</span><span>Install</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
       <a class="mobile-link" href="#faq" style="--i:4"><span class="mobile-index">05</span><span>FAQ</span><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg></a>
     </nav>
@@ -111,30 +138,34 @@
 
   <main id="main">
     <!-- Hero -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <a class="eyebrow-pill" href="#install" data-reveal>
+    <section class="hero-v2" id="top" aria-labelledby="hero-title">
+      <div class="hero-v2-bg" aria-hidden="true">
+        <span class="hero-v2-glow hero-v2-glow-a"></span>
+        <span class="hero-v2-glow hero-v2-glow-b"></span>
+      </div>
+      <div class="container hero-v2-grid">
+        <div class="hero-v2-copy">
+          <a class="eyebrow-pill" href="#film" data-reveal>
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Stint 1.2 is out</span>
-            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg>
+            <span>Stint 1.2 · Free for Mac</span>
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-down"></use></svg>
           </a>
-          <h1 class="heading-1 hero-title" id="hero-title" data-reveal data-reveal-delay="1">A focus timer that waits for you.</h1>
-          <p class="body-7 hero-sub" data-reveal data-reveal-delay="2">Stint lives in your Mac menu bar. It times focus and breaks, rings when time is up, and keeps counting until you choose what comes next.</p>
-          <div class="hero-actions" data-reveal data-reveal-delay="3">
+          <h1 class="heading-1 hero-v2-title" id="hero-title" data-reveal data-reveal-delay="1">A focus timer that waits for you.</h1>
+          <p class="body-7 hero-v2-sub" data-reveal data-reveal-delay="2">Some days, starting is the hard part. Stint sits quietly in your menu bar and keeps the time, so you can keep your attention on the work. When time is up, it rings — then waits for your call.</p>
+          <div class="hero-v2-actions" data-reveal data-reveal-delay="3">
             <a class="btn btn-primary btn-lg" href="https://github.com/irohit0001/stint/releases/download/v1.2/Stint-1.2.dmg">
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-download-simple"></use></svg>
               <span>Download Stint for Mac</span>
             </a>
-            <a class="btn btn-quiet btn-lg" href="#loop">
-              <span>See how it works</span>
+            <a class="btn btn-quiet btn-lg" href="#film">
+              <span>Watch it work</span>
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-down"></use></svg>
             </a>
           </div>
-          <p class="caption-2 hero-meta" data-reveal data-reveal-delay="4">Version 1.2 · 2.1 MB download · Apple silicon, macOS 27.3 or later</p>
+          <p class="caption-2 hero-v2-meta" data-reveal data-reveal-delay="4">Version 1.2 · 2.1 MB download · Apple silicon, macOS 27.3 or later</p>
         </div>
 
-        <div class="hero-art" data-reveal data-reveal-delay="2">
+        <div class="hero-v2-art" data-reveal data-reveal-delay="2">
           <div class="hero-stage">
             <figure class="hero-plate hero-plate-light">
               <img src="/assets/img/panel-light.jpg" width="800" height="920" fetchpriority="high" alt="Stint timer panel in light mode, with 17:24 left on a focus session called Write the launch email.">
@@ -147,7 +178,7 @@
             </figure>
           </div>
           <ul class="hero-chips" aria-label="Stint highlights">
-            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-bell-ringing"></use></svg>Rings, then keeps counting</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-bell-ringing"></use></svg>Rings, then waits</li>
             <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-moon"></use></svg>Light and dark</li>
             <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-lock-key"></use></svg>No account</li>
           </ul>
@@ -161,7 +192,7 @@
         <div class="stat" data-reveal>
           <p class="heading-3 stat-value">3.6 <span class="stat-unit">MB</span></p>
           <p class="caption-3 stat-label">On disk</p>
-          <p class="body-6 stat-note">Small enough to live in the menu bar.</p>
+          <p class="body-6 stat-note">Small enough to forget it's there.</p>
         </div>
         <div class="stat" data-reveal data-reveal-delay="1">
           <p class="heading-3 stat-value">0.02<span class="stat-unit">%</span></p>
@@ -171,7 +202,7 @@
         <div class="stat" data-reveal data-reveal-delay="2">
           <p class="heading-3 stat-value">0 <span class="stat-unit">accounts</span></p>
           <p class="caption-3 stat-label">Local by default</p>
-          <p class="body-6 stat-note">No sign up, no ads, no tracking.</p>
+          <p class="body-6 stat-note">No sign-up, no ads, no tracking.</p>
         </div>
         <div class="stat" data-reveal data-reveal-delay="3">
           <p class="heading-3 stat-value">10 <span class="stat-unit">actions</span></p>
@@ -181,123 +212,67 @@
       </div>
     </section>
 
-    <!-- Tagline reveal -->
-    <section class="tagline-section" id="why" aria-labelledby="tagline-heading">
+    <!-- Emotional statement -->
+    <section class="tagline-section why" id="why" aria-labelledby="tagline-heading">
       <div class="container">
+        <p class="eyebrow why-eyebrow" data-reveal>Why Stint exists</p>
         <h2 class="visually-hidden" id="tagline-heading">Focus ends when you say so. Not when the clock does.</h2>
         <p class="tagline" aria-hidden="true" data-tagline>
           <span class="tagline-line"><span class="word">Focus</span> <span class="word">ends</span> <span class="word">when</span> <span class="word">you</span> <span class="word">say</span> <span class="word">so.</span></span>
           <span class="tagline-line"><span class="word">Not</span> <span class="word">when</span> <span class="word">the</span> <span class="word">clock</span> <span class="word">does.</span></span>
         </p>
+        <p class="body-7 why-note" data-reveal>Some days focus comes easily. Some days it's just you and the next five minutes. Stint is built for both — it holds the time without taking over.</p>
       </div>
     </section>
 
-    <!-- The core loop + interactive demo -->
-    <section class="section section-alt loop-section" id="loop" aria-labelledby="loop-title">
-      <div class="container loop-grid">
-        <div class="loop-copy" data-reveal>
-          <p class="eyebrow">The core loop</p>
-          <h2 class="heading-2" id="loop-title">Nothing switches by itself.</h2>
-          <p class="body-7 section-sub">Most timers decide for you. Stint rings, keeps counting, and waits for your call.</p>
-
-          <ol class="steps">
-            <li class="step">
-              <span class="caption-3 step-num">01</span>
-              <div>
-                <h3 class="title-1">Start from the menu bar.</h3>
-                <p class="body-6">Click the timer and press Start Focus. Add a title if you like, or start a session with no time limit when the task is hard to size.</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="caption-3 step-num">02</span>
-              <div>
-                <h3 class="title-1">Let it ring.</h3>
-                <p class="body-6">When time is up, Stint rings and shows a small popup. The clock keeps counting until you answer.</p>
-              </div>
-            </li>
-            <li class="step">
-              <span class="caption-3 step-num">03</span>
-              <div>
-                <h3 class="title-1">Decide what comes next.</h3>
-                <p class="body-6">Start Break, Keep Going or Stop. A break ends the same way, so the next move is always yours.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-
-        <div class="demo-wrap" data-reveal data-reveal-delay="1">
-          <div class="demo-card" id="demo" data-phase="focus" data-state="idle">
-            <div class="demo-head">
-              <div>
-                <p class="caption-3 demo-kicker"><span class="demo-live-dot" aria-hidden="true"></span>Interactive preview</p>
-                <p class="caption-2 demo-intro">A 10 second demo of Stint's real decision flow.</p>
-              </div>
-              <div class="demo-head-actions">
-                <span class="badge" id="demo-badge">Focus · 10 sec</span>
-                <button class="icon-button icon-button-sm" type="button" id="demo-reset" aria-label="Reset timer demo" title="Reset demo">
-                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-clockwise"></use></svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="demo-timer">
-              <svg class="demo-ring" viewBox="0 0 240 240" aria-hidden="true">
-                <circle class="demo-ring-track" cx="120" cy="120" r="98"></circle>
-                <circle class="demo-ring-progress" id="demo-ring-progress" cx="120" cy="120" r="98" pathLength="100"></circle>
-              </svg>
-              <div class="demo-center">
-                <p class="caption-3 demo-task" id="demo-task">Deep work</p>
-                <p class="heading-2 demo-time" id="demo-time" role="timer">0:10</p>
-                <p class="caption-2 demo-sub" id="demo-sub">Focus time remaining</p>
-              </div>
-            </div>
-
-            <p class="body-5 demo-status" id="demo-status" aria-live="polite">Press start to try a short focus session.</p>
-            <div class="demo-controls" id="demo-controls"></div>
-            <p class="caption-5 demo-foot">This preview runs in your browser. The real Stint waits in your menu bar.</p>
-            <noscript><p class="body-6 demo-noscript">The interactive preview needs JavaScript. The real Stint runs natively on your Mac.</p></noscript>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features bento -->
-    <section class="section features-section" id="features" aria-labelledby="features-title">
+    <!-- More than a timer -->
+    <section class="section feat-section" id="features" aria-labelledby="features-title">
       <div class="container">
-        <div class="section-head" data-reveal>
+        <div class="section-head feat-head" data-reveal>
           <p class="eyebrow">More than a timer</p>
-          <h2 class="heading-2" id="features-title">Built around the way focus actually works.</h2>
-          <p class="body-7 section-sub">A timer should keep out of the way, then tell you the truth about your day. Stint does both.</p>
+          <h2 class="heading-2" id="features-title">Everything a focus timer should have been.</h2>
+          <p class="body-7 section-sub">A ring in your menu bar. Blocking that holds. A record of where the time actually went. Quiet on the surface, exact underneath.</p>
         </div>
 
-        <div class="bento">
-          <article class="bento-card bento-wide" data-reveal>
-            <div class="bento-copy">
+        <div class="feat-grid">
+          <article class="feat-card feat-wide" data-reveal>
+            <div class="feat-copy">
               <span class="icon-badge" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-timer"></use></svg></span>
-              <h3 class="heading-4">Your focus, one click away.</h3>
-              <p class="body-3">The menu bar shows the ring, minutes or seconds. Click it for pause and stop, or right click for quick actions. Press <kbd class="inline-kbd">⌘1</kbd> to <kbd class="inline-kbd">⌘5</kbd> to move between views.</p>
+              <h3 class="heading-4">One click. Zero ceremony.</h3>
+              <p class="body-3">The menu bar shows the ring, minutes or seconds. Click for pause and stop, right-click for quick actions, and press <kbd class="inline-kbd">⌘1</kbd>–<kbd class="inline-kbd">⌘5</kbd> to move between views.</p>
             </div>
-            <figure class="bento-figure">
-              <img src="/assets/img/card.jpg" width="800" height="260" loading="lazy" alt="Stint's dark menu bar timer card with pause, stop and 17:24 remaining.">
-            </figure>
+            <div class="feat-stage feat-stage-timer" role="img" aria-label="Animated illustration of Stint's dark menu bar timer card, counting down from 17:24 with Focus, pause and stop controls.">
+              <div class="mini-timer" aria-hidden="true">
+                <span class="mini-control mini-control-pause">
+                  <svg class="icon"><use href="/assets/icons.svg#ph-pause"></use></svg>
+                </span>
+                <span class="mini-control mini-control-stop">
+                  <svg class="icon"><use href="/assets/icons.svg#ph-x"></use></svg>
+                </span>
+                <span class="mini-timer-label">Focus</span>
+                <span class="mini-timer-time"><span>17:</span><span class="mini-tick"><span class="mini-tick-col"><span>24</span><span>23</span><span>22</span><span>21</span><span>20</span><span>19</span><span>18</span><span>17</span><span>16</span><span>15</span><span>14</span></span></span></span>
+                <svg class="icon mini-caret" aria-hidden="true"><use href="/assets/icons.svg#ph-caret-down"></use></svg>
+              </div>
+              <p class="feat-stage-caption" aria-hidden="true">Still running in the menu bar.</p>
+            </div>
           </article>
 
-          <article class="bento-card bento-day" data-reveal data-reveal-delay="1">
-            <div class="bento-copy">
+          <article class="feat-card feat-day" data-reveal data-reveal-delay="1">
+            <div class="feat-copy">
               <span class="icon-badge" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-chart-bar"></use></svg></span>
               <h3 class="heading-4">Your day, in colour.</h3>
               <p class="body-3">Set a daily goal, group sessions by category, and see today's progress in one bar. Click it to read the log by category or in order.</p>
             </div>
-            <div class="day-card" role="img" aria-label="Example day: Work, Study, Personal and No category sessions, with the daily goal reached.">
+            <div class="day-card feat-day-card" role="img" aria-label="Example day: Work, Study, Personal and No category sessions, with the daily goal reached.">
               <div class="day-card-head">
                 <span class="caption-2">Today</span>
                 <span class="caption-3 day-card-goal"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-check-circle"></use></svg>Goal reached</span>
               </div>
               <div class="day-bar" aria-hidden="true">
-                <span style="--w:18%;--c:#2F7CF6"></span>
-                <span style="--w:14%;--c:#33A6A0"></span>
-                <span style="--w:36%;--c:#E5484D"></span>
-                <span style="--w:32%;--c:#F29B2E"></span>
+                <span style="--w:18%;--c:#2F7CF6;--d:0"></span>
+                <span style="--w:14%;--c:#33A6A0;--d:1"></span>
+                <span style="--w:36%;--c:#E5484D;--d:2"></span>
+                <span style="--w:32%;--c:#F29B2E;--d:3"></span>
               </div>
               <ul class="day-legend">
                 <li><span class="legend-dot" style="--c:#2F7CF6"></span>Work</li>
@@ -305,251 +280,287 @@
                 <li><span class="legend-dot" style="--c:#E5484D"></span>Personal</li>
                 <li><span class="legend-dot" style="--c:#F29B2E"></span>No category</li>
               </ul>
+              <p class="day-total"><strong>3h 47m</strong> of 2h today</p>
             </div>
           </article>
 
-          <article class="bento-card bento-quarter" data-reveal>
-            <span class="icon-badge" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-shield-check"></use></svg></span>
-            <h3 class="title-2">Protect the focus.</h3>
-            <p class="body-6">Block distracting apps, and websites in Safari, Chrome and other browsers, while a focus session runs.</p>
+          <article class="feat-card feat-small" data-reveal>
+            <div class="feat-mini feat-mini-shield" aria-hidden="true">
+              <span class="shield-ring shield-ring-1"></span>
+              <span class="shield-ring shield-ring-2"></span>
+              <span class="shield-core"><svg class="icon"><use href="/assets/icons.svg#ph-shield-check"></use></svg></span>
+              <span class="shield-tag shield-tag-apps">Apps</span>
+              <span class="shield-tag shield-tag-sites">Sites</span>
+            </div>
+            <div class="feat-copy feat-copy-small">
+              <h3 class="title-1">Protect the focus.</h3>
+              <p class="body-6">Block distracting apps, and websites in Safari, Chrome and other browsers, while a focus session runs.</p>
+            </div>
           </article>
 
-          <article class="bento-card bento-quarter" data-reveal data-reveal-delay="1">
-            <span class="icon-badge" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-plugs-connected"></use></svg></span>
-            <h3 class="title-2">Already part of your Mac.</h3>
-            <p class="body-6">Apple Calendar, Shortcuts, Siri, Spotlight, widgets, Control Center and Focus filters all work with Stint.</p>
+          <article class="feat-card feat-small" data-reveal data-reveal-delay="1">
+            <div class="feat-mini feat-mini-history" aria-hidden="true">
+              <div class="history-row" style="--i:0"><span class="history-dot" style="--c:#2F7CF6"></span><span class="history-name">Write the launch email</span><span class="history-time">19m</span></div>
+              <div class="history-row" style="--i:1"><span class="history-dot" style="--c:#E5484D"></span><span class="history-name">Deep work</span><span class="history-time">50m</span></div>
+              <div class="history-row" style="--i:2"><span class="history-dot" style="--c:#F29B2E"></span><span class="history-name">Read chapter 4</span><span class="history-time">15m</span></div>
+              <div class="history-line"></div>
+            </div>
+            <div class="feat-copy feat-copy-small">
+              <h3 class="title-1">A history you can use.</h3>
+              <p class="body-6">Every session is saved with its note and how it ended. Edit it, add one you didn't time, or export the record.</p>
+            </div>
           </article>
 
-          <article class="bento-card bento-quarter" data-reveal data-reveal-delay="2">
-            <span class="icon-badge" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-list-bullets"></use></svg></span>
-            <h3 class="title-2">A history you can use.</h3>
-            <p class="body-6">Every session is saved with its note and how it ended. Add sessions you did not time, edit them, or export the record.</p>
-          </article>
-
-          <article class="bento-card bento-quarter" data-reveal data-reveal-delay="3">
-            <span class="icon-badge" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-lock-key"></use></svg></span>
-            <h3 class="title-2">Small, local, yours.</h3>
-            <p class="body-6">History stays on your Mac. Sync finished sessions between Macs through iCloud Drive if you want. No account, ads or tracking.</p>
+          <article class="feat-card feat-small" data-reveal data-reveal-delay="2">
+            <div class="feat-mini feat-mini-small" aria-hidden="true">
+              <p class="small-metric"><span class="small-metric-value">3.6</span><span class="small-metric-unit">MB on disk</span></p>
+              <div class="small-pills">
+                <span>0 accounts</span>
+                <span>Local SQLite</span>
+                <span>Optional iCloud sync</span>
+              </div>
+            </div>
+            <div class="feat-copy feat-copy-small">
+              <h3 class="title-1">Small, local, yours.</h3>
+              <p class="body-6">History stays on your Mac. Sync finished sessions between Macs through iCloud Drive if you want. No account, ads or tracking.</p>
+            </div>
           </article>
         </div>
+        <p class="caption-2 feat-note">Interface animations are illustrative. Screens use made-up sample sessions from the Stint README.</p>
       </div>
     </section>
 
-    <!-- Screens tour -->
-    <section class="section section-alt screens-section" id="screens" aria-labelledby="screens-title">
+    <!-- Inside Stint / screens -->
+    <section class="section showcase" id="screens" aria-labelledby="screens-title">
       <div class="container">
-        <div class="section-head" data-reveal>
+        <div class="showcase-head" data-reveal>
           <p class="eyebrow">Inside Stint</p>
           <h2 class="heading-2" id="screens-title">Every screen has a job.</h2>
-          <p class="body-7 section-sub">Open the timer, or step into the day behind it. The same few views cover focus, history, goals and patterns.</p>
+          <p class="body-7 showcase-sub">Open the timer, or step into the day behind it. Five quiet views cover focus, history, goals and patterns.</p>
         </div>
 
-        <div class="screens-layout" data-reveal>
-          <div class="screen-tabs" role="tablist" aria-label="Stint screens" aria-orientation="vertical">
-            <button class="screen-tab is-active" type="button" role="tab" id="tab-timer" aria-controls="panel-timer" aria-selected="true" tabindex="0">
-              <span class="caption-3 screen-tab-index">01</span>
-              <span class="screen-tab-text"><span class="title-3">Timer</span><span class="caption-2 screen-tab-note">Today at a glance</span></span>
-              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg>
-            </button>
-            <button class="screen-tab" type="button" role="tab" id="tab-day" aria-controls="panel-day" aria-selected="false" tabindex="-1">
-              <span class="caption-3 screen-tab-index">02</span>
-              <span class="screen-tab-text"><span class="title-3">Day</span><span class="caption-2 screen-tab-note">Beside your calendar</span></span>
-              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg>
-            </button>
-            <button class="screen-tab" type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">
-              <span class="caption-3 screen-tab-index">03</span>
-              <span class="screen-tab-text"><span class="title-3">History</span><span class="caption-2 screen-tab-note">Every session, kept</span></span>
-              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg>
-            </button>
-            <button class="screen-tab" type="button" role="tab" id="tab-statistics" aria-controls="panel-statistics" aria-selected="false" tabindex="-1">
-              <span class="caption-3 screen-tab-index">04</span>
-              <span class="screen-tab-text"><span class="title-3">Statistics</span><span class="caption-2 screen-tab-note">Patterns over time</span></span>
-              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg>
-            </button>
-            <button class="screen-tab" type="button" role="tab" id="tab-goals" aria-controls="panel-goals" aria-selected="false" tabindex="-1">
-              <span class="caption-3 screen-tab-index">05</span>
-              <span class="screen-tab-text"><span class="title-3">Goal &amp; Categories</span><span class="caption-2 screen-tab-note">Make Stint yours</span></span>
-              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg>
-            </button>
-          </div>
-
-          <div class="screen-panels">
-            <article class="screen-panel is-active" role="tabpanel" id="panel-timer" aria-labelledby="tab-timer" tabindex="0">
-              <figure class="screen-figure">
-                <img src="/assets/img/log-1600.jpg" srcset="/assets/img/log-800.jpg 800w, /assets/img/log-1600.jpg 1600w" sizes="(min-width: 960px) 760px, 92vw" width="1600" height="1298" loading="eager" alt="Stint Timer window with the daily goal bar and the log popover open, grouped by category.">
-              </figure>
-              <div class="screen-caption">
-                <div>
-                  <p class="caption-3 screen-caption-label">Timer</p>
-                  <h3 class="heading-4">Today, then the details.</h3>
-                </div>
-                <p class="body-3">The timer panel shows the ring, your current task, today's goal bar and the log behind it. Switch the log between by category and in order.</p>
-              </div>
-            </article>
-
-            <article class="screen-panel" role="tabpanel" id="panel-day" aria-labelledby="tab-day" tabindex="0" hidden>
-              <figure class="screen-figure">
-                <img src="/assets/img/day-1600.jpg" srcset="/assets/img/day-800.jpg 800w, /assets/img/day-1600.jpg 1600w" sizes="(min-width: 960px) 760px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint Day view with focus sessions on the left and Apple Calendar events on the right.">
-              </figure>
-              <div class="screen-caption">
-                <div>
-                  <p class="caption-3 screen-caption-label">Day</p>
-                  <h3 class="heading-4">Sessions beside your calendar.</h3>
-                </div>
-                <p class="body-3">See focus sessions and breaks in time order, with Apple Calendar events alongside. A long pause shows as a gap, so the day reads honestly.</p>
-              </div>
-            </article>
-
-            <article class="screen-panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden>
-              <figure class="screen-figure">
-                <img src="/assets/img/history-1600.jpg" srcset="/assets/img/history-800.jpg 800w, /assets/img/history-1600.jpg 1600w" sizes="(min-width: 960px) 760px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint History window listing focus sessions grouped by day, with notes, times and durations.">
-              </figure>
-              <div class="screen-caption">
-                <div>
-                  <p class="caption-3 screen-caption-label">History</p>
-                  <h3 class="heading-4">Every session, kept.</h3>
-                </div>
-                <p class="body-3">Sessions are grouped by day with notes, start and end times, and how each one went. Add a session or break you did not time with the plus button.</p>
-              </div>
-            </article>
-
-            <article class="screen-panel" role="tabpanel" id="panel-statistics" aria-labelledby="tab-statistics" tabindex="0" hidden>
-              <figure class="screen-figure">
-                <img src="/assets/img/statistics-1600.jpg" srcset="/assets/img/statistics-800.jpg 800w, /assets/img/statistics-1600.jpg 1600w" sizes="(min-width: 960px) 760px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint Statistics window for a month, showing focus time, sessions, streak, daily bars, categories and time of day.">
-              </figure>
-              <div class="screen-caption">
-                <div>
-                  <p class="caption-3 screen-caption-label">Statistics</p>
-                  <h3 class="heading-4">Patterns across a month.</h3>
-                </div>
-                <p class="body-3">Switch between day, week, month and year. See focus time, session count, your streak, categories, and the hours when you do your best work.</p>
-              </div>
-            </article>
-
-            <article class="screen-panel" role="tabpanel" id="panel-goals" aria-labelledby="tab-goals" tabindex="0" hidden>
-              <figure class="screen-figure">
-                <img src="/assets/img/goals-1600.jpg" srcset="/assets/img/goals-800.jpg 800w, /assets/img/goals-1600.jpg 1600w" sizes="(min-width: 960px) 760px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint Goal and Categories window with a daily goal slider, duration sets and categories.">
-              </figure>
-              <div class="screen-caption">
-                <div>
-                  <p class="caption-3 screen-caption-label">Goal &amp; Categories</p>
-                  <h3 class="heading-4">Make Stint fit your day.</h3>
-                </div>
-                <p class="body-3">Set a daily goal, keep several duration sets such as 25/5 and 50/10, and give each category its own lengths if you want.</p>
-              </div>
-            </article>
+        <div class="showcase-tabs-wrap" data-reveal>
+          <div class="showcase-tabs" role="tablist" aria-label="Stint screens" data-screen-tabs>
+            <button class="showcase-tab is-active" type="button" role="tab" id="tab-timer" aria-controls="panel-timer" aria-selected="true" tabindex="0"><span class="showcase-tab-index">01</span><span>Timer</span></button>
+            <button class="showcase-tab" type="button" role="tab" id="tab-day" aria-controls="panel-day" aria-selected="false" tabindex="-1"><span class="showcase-tab-index">02</span><span>Day</span></button>
+            <button class="showcase-tab" type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1"><span class="showcase-tab-index">03</span><span>History</span></button>
+            <button class="showcase-tab" type="button" role="tab" id="tab-statistics" aria-controls="panel-statistics" aria-selected="false" tabindex="-1"><span class="showcase-tab-index">04</span><span>Statistics</span></button>
+            <button class="showcase-tab" type="button" role="tab" id="tab-goals" aria-controls="panel-goals" aria-selected="false" tabindex="-1"><span class="showcase-tab-index">05</span><span>Goal &amp; categories</span></button>
           </div>
         </div>
-        <p class="caption-2 screens-note">Screens show made up sample sessions from the Stint README.</p>
+
+        <div class="showcase-stage" data-reveal>
+          <article class="showcase-panel is-active" role="tabpanel" id="panel-timer" aria-labelledby="tab-timer" tabindex="0">
+            <figure class="showcase-figure">
+              <img src="/assets/img/log-1600.jpg" srcset="/assets/img/log-800.jpg 800w, /assets/img/log-1600.jpg 1600w" sizes="(min-width: 1200px) 1120px, 92vw" width="1600" height="1298" loading="eager" alt="Stint Timer window with the daily goal bar and the log popover open, grouped by category.">
+            </figure>
+            <div class="showcase-caption">
+              <div>
+                <p class="showcase-kicker">Timer</p>
+                <h3 class="heading-4">Today, then the details.</h3>
+              </div>
+              <p class="body-3">The timer panel shows the ring, your current task, today's goal bar and the log behind it. Switch the log between by category and in order.</p>
+            </div>
+          </article>
+
+          <article class="showcase-panel" role="tabpanel" id="panel-day" aria-labelledby="tab-day" tabindex="0" hidden>
+            <figure class="showcase-figure">
+              <img src="/assets/img/day-1600.jpg" srcset="/assets/img/day-800.jpg 800w, /assets/img/day-1600.jpg 1600w" sizes="(min-width: 1200px) 1120px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint Day view with focus sessions on the left and Apple Calendar events on the right.">
+            </figure>
+            <div class="showcase-caption">
+              <div>
+                <p class="showcase-kicker">Day</p>
+                <h3 class="heading-4">Sessions beside your calendar.</h3>
+              </div>
+              <p class="body-3">See focus sessions and breaks in time order, with Apple Calendar events alongside. A long pause shows as a gap, so the day reads honestly.</p>
+            </div>
+          </article>
+
+          <article class="showcase-panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" tabindex="0" hidden>
+            <figure class="showcase-figure">
+              <img src="/assets/img/history-1600.jpg" srcset="/assets/img/history-800.jpg 800w, /assets/img/history-1600.jpg 1600w" sizes="(min-width: 1200px) 1120px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint History window listing focus sessions grouped by day, with notes, times and durations.">
+            </figure>
+            <div class="showcase-caption">
+              <div>
+                <p class="showcase-kicker">History</p>
+                <h3 class="heading-4">Every session, kept.</h3>
+              </div>
+              <p class="body-3">Sessions are grouped by day with notes, start and end times, and how each one went. Add a session or break you did not time with the plus button.</p>
+            </div>
+          </article>
+
+          <article class="showcase-panel" role="tabpanel" id="panel-statistics" aria-labelledby="tab-statistics" tabindex="0" hidden>
+            <figure class="showcase-figure">
+              <img src="/assets/img/statistics-1600.jpg" srcset="/assets/img/statistics-800.jpg 800w, /assets/img/statistics-1600.jpg 1600w" sizes="(min-width: 1200px) 1120px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint Statistics window for a month, showing focus time, sessions, streak, daily bars, categories and time of day.">
+            </figure>
+            <div class="showcase-caption">
+              <div>
+                <p class="showcase-kicker">Statistics</p>
+                <h3 class="heading-4">Patterns across a month.</h3>
+              </div>
+              <p class="body-3">Switch between day, week, month and year. See focus time, session count, your streak, categories, and the hours when you do your best work.</p>
+            </div>
+          </article>
+
+          <article class="showcase-panel" role="tabpanel" id="panel-goals" aria-labelledby="tab-goals" tabindex="0" hidden>
+            <figure class="showcase-figure">
+              <img src="/assets/img/goals-1600.jpg" srcset="/assets/img/goals-800.jpg 800w, /assets/img/goals-1600.jpg 1600w" sizes="(min-width: 1200px) 1120px, 92vw" width="1600" height="1117" loading="lazy" alt="Stint Goal and Categories window with a daily goal slider, duration sets and categories.">
+            </figure>
+            <div class="showcase-caption">
+              <div>
+                <p class="showcase-kicker">Goal &amp; categories</p>
+                <h3 class="heading-4">Make Stint fit your day.</h3>
+              </div>
+              <p class="body-3">Set a daily goal, keep several duration sets such as 25/5 and 50/10, and give each category its own lengths if you want.</p>
+            </div>
+          </article>
+        </div>
+        <p class="caption-2 showcase-note">Screens show made-up sample sessions from the Stint README.</p>
       </div>
     </section>
 
-    <!-- Automation band -->
-    <section class="section automation-section" id="automation" aria-labelledby="automation-title">
-      <div class="container">
-        <div class="automation-band" data-reveal>
-          <div class="automation-copy">
-            <p class="eyebrow">Shortcuts, Siri and links</p>
-            <h2 class="heading-2" id="automation-title">Start a session from anywhere.</h2>
-            <p class="body-7 automation-lead">Trigger Stint from Raycast, Alfred, a terminal, a Shortcut or a web page. Ten actions are ready in Shortcuts, Siri and Spotlight.</p>
-
-            <div class="key-list" aria-label="Keyboard shortcuts">
-              <div class="key-row">
-                <span class="key-group"><kbd>⌘1</kbd><kbd>⌘2</kbd><kbd>⌘3</kbd><kbd>⌘4</kbd><kbd>⌘5</kbd></span>
-                <span class="caption-2">Timer, Day, History, Statistics, Goal &amp; Categories</span>
-              </div>
-              <div class="key-row">
-                <span class="key-group"><kbd>⇧⌘B</kbd></span>
-                <span class="caption-2">Start a break with no time limit</span>
-              </div>
+    <!-- Start from anywhere -->
+    <section class="anywhere" id="anywhere" aria-labelledby="anywhere-title">
+      <div class="anywhere-glow" aria-hidden="true"></div>
+      <div class="container anywhere-inner">
+        <div class="anywhere-copy" data-reveal>
+          <p class="eyebrow anywhere-eyebrow">Start from anywhere</p>
+          <h2 class="heading-2 anywhere-title" id="anywhere-title">Just say when.</h2>
+          <p class="body-7 anywhere-lead">Start, pause or check a session without opening a window. Ask Siri. Run a Shortcut. Tap a link. Ten actions are built in.</p>
+          <div class="anywhere-actions">
+            <div class="siri-link">
+              <code>stint://start?minutes=50</code>
+              <button class="copy-button" type="button" data-copy="stint://start?minutes=50" aria-label="Copy example Stint link">
+                <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-copy"></use></svg>
+                <span class="copy-label">Copy</span>
+              </button>
             </div>
-
             <a class="text-link text-link-light" href="https://github.com/irohit0001/stint#shortcuts-siri-and-links" target="_blank" rel="noopener noreferrer">
-              <span>Read the automation guide</span>
+              <span>Automation guide</span>
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-up-right"></use></svg>
             </a>
           </div>
+        </div>
 
-          <div class="automation-code">
-            <div class="code-window">
-              <div class="code-head">
-                <div class="code-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                <span class="caption-3 code-title">Stint link</span>
-                <button class="copy-button" type="button" data-copy="stint://start?minutes=50&title=Write&category=Work" aria-label="Copy example Stint link">
-                  <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-copy"></use></svg>
-                  <span class="copy-label">Copy</span>
-                </button>
-              </div>
-              <pre class="code-block" tabindex="0"><code><span class="code-scheme">stint://</span><span class="code-cmd">start</span>?<wbr><span class="code-key">minutes</span>=<span class="code-num">50</span>&amp;<wbr><span class="code-key">title</span>=<span class="code-str">Write</span>&amp;<wbr><span class="code-key">category</span>=<span class="code-str">Work</span></code></pre>
-            </div>
-
-            <ul class="link-chips" aria-label="More Stint links">
-              <li><code>stint://break?minutes=10</code></li>
-              <li><code>stint://pause</code></li>
-              <li><code>stint://resume</code></li>
-              <li><code>stint://toggle</code></li>
-              <li><code>stint://skip</code></li>
-              <li><code>stint://stop</code></li>
-              <li><code>stint://extend?minutes=5</code></li>
-              <li><code>stint://show/statistics</code></li>
-            </ul>
-            <p class="caption-2 automation-note">Scripts can also run when focus or a break starts and ends. Name a script <code>focus-start</code>, <code>break-end</code> or one of the other moments and drop it in the folder Settings opens.</p>
+        <div class="anywhere-art" aria-hidden="true">
+          <div class="siri-aura"></div>
+          <p class="siri-word">Siri</p>
+          <div class="siri-prompt">
+            <span class="siri-wave"><span></span><span></span><span></span><span></span><span></span></span>
+            <span class="siri-prompt-text">Start Focus</span>
+            <span class="siri-prompt-meta">Shortcut</span>
           </div>
+          <ul class="siri-chips">
+            <li><svg class="icon"><use href="/assets/icons.svg#ph-lightning"></use></svg>Shortcuts</li>
+            <li><svg class="icon"><use href="/assets/icons.svg#ph-command"></use></svg>Spotlight</li>
+            <li><svg class="icon"><use href="/assets/icons.svg#ph-link"></use></svg>Links</li>
+            <li><svg class="icon"><use href="/assets/icons.svg#ph-sliders-horizontal"></use></svg>Widgets</li>
+            <li><svg class="icon"><use href="/assets/icons.svg#ph-apple-logo"></use></svg>Focus filters</li>
+            <li><svg class="icon"><use href="/assets/icons.svg#ph-bell-ringing"></use></svg>Siri</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- Privacy -->
-    <section class="section privacy-section" id="privacy" aria-labelledby="privacy-title">
-      <div class="container privacy-grid">
-        <div class="privacy-copy" data-reveal>
-          <p class="eyebrow">Your data</p>
-          <h2 class="heading-2" id="privacy-title">Your time stays yours.</h2>
-          <p class="body-7 section-sub">Stint has no account, no ads and no tracking. Everything stays on your Mac unless you turn on sync, Slack or a calendar.</p>
-          <ul class="check-list">
-            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-check-circle"></use></svg><span>History is a local SQLite file you can back up or export.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-check-circle"></use></svg><span>Sync is optional through iCloud Drive. Each Mac writes its own file, so two Macs cannot overwrite each other.</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-check-circle"></use></svg><span>Your Slack token, if you add one, stays in your keychain.</span></li>
-          </ul>
-          <a class="text-link" href="/privacy.html">
-            <span>Read the privacy note</span>
-            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-right"></use></svg>
-          </a>
-        </div>
-
-        <div class="data-card" data-reveal data-reveal-delay="1">
-          <div class="data-card-head">
-            <span class="data-dot" aria-hidden="true"></span>
-            <p class="caption-3 data-card-title">Where things live</p>
-            <span class="caption-3 data-card-badge">On this Mac</span>
+    <!-- The film: a scroll-driven session -->
+    <section class="film" id="film" aria-labelledby="film-title" data-film data-scene="0">
+      <div class="film-track">
+        <div class="film-sticky">
+          <div class="film-backdrop" aria-hidden="true">
+            <span class="film-orb film-orb-a"></span>
+            <span class="film-orb film-orb-b"></span>
+            <span class="film-orb film-orb-c"></span>
           </div>
-          <dl class="data-list">
-            <div class="data-row">
-              <dt class="caption-3">History</dt>
-              <dd><code>~/Library/Application Support/Stint/History.sqlite</code></dd>
+
+          <div class="container film-layout">
+            <div class="film-copy">
+              <div class="film-copy-head">
+                <p class="eyebrow film-eyebrow">A session, start to finish</p>
+                <div class="film-progress" aria-hidden="true"><span class="film-progress-fill"></span></div>
+              </div>
+
+              <div class="film-scenes">
+                <article class="film-scene is-active" data-film-scene="0">
+                  <p class="film-step">01 <span>Focus</span></p>
+                  <h2 class="film-title" id="film-title">You sit down.<br>It starts.</h2>
+                  <p class="film-lead">One click in the menu bar. A ring, a task, and nothing else asking for your attention.</p>
+                </article>
+                <article class="film-scene" data-film-scene="1">
+                  <p class="film-step">02 <span>Time is up</span></p>
+                  <h2 class="film-title">It rings.<br>Then it waits.</h2>
+                  <p class="film-lead">No auto-switch. The clock keeps counting until you decide what comes next.</p>
+                </article>
+                <article class="film-scene" data-film-scene="2">
+                  <p class="film-step">03 <span>Keep going</span></p>
+                  <h2 class="film-title">In the zone?<br>Stay there.</h2>
+                  <p class="film-lead">Keep Going shrinks the popup to a quiet counter. It keeps counting with you until you stop.</p>
+                </article>
+                <article class="film-scene" data-film-scene="3">
+                  <p class="film-step">04 <span>Break</span></p>
+                  <h2 class="film-title">Then rest,<br>properly.</h2>
+                  <p class="film-lead">A break ends the same way. Start Focus, Keep Resting, or Stop. The next move is always yours.</p>
+                </article>
+              </div>
+
+              <ol class="film-chapters" aria-hidden="true">
+                <li class="is-active" data-film-chapter="0"><span>Focus</span></li>
+                <li data-film-chapter="1"><span>Ring</span></li>
+                <li data-film-chapter="2"><span>Keep going</span></li>
+                <li data-film-chapter="3"><span>Break</span></li>
+              </ol>
             </div>
-            <div class="data-row">
-              <dt class="caption-3">Settings</dt>
-              <dd><code>~/Library/Preferences/app.stint.mac.plist</code></dd>
+
+            <div class="film-visual" aria-hidden="true">
+              <div class="film-halo"></div>
+              <div class="film-orbit film-orbit-1"></div>
+              <div class="film-orbit film-orbit-2"></div>
+
+              <div class="film-layer film-layer-panel">
+                <figure class="film-shot film-panel-shot">
+                  <img src="/assets/img/film-panel.jpg" width="536" height="744" loading="lazy" alt="">
+                </figure>
+              </div>
+
+              <div class="film-layer film-layer-timeup">
+                <span class="film-bell-ping"></span>
+                <figure class="film-shot film-popup-shot">
+                  <img src="/assets/img/film-timeup.jpg" width="708" height="262" loading="lazy" alt="">
+                </figure>
+              </div>
+
+              <div class="film-layer film-layer-overtime">
+                <div class="overtime-pill">
+                  <span class="overtime-icon"><svg class="icon"><use href="/assets/icons.svg#ph-timer"></use></svg></span>
+                  <span class="overtime-count" data-film-count>+0:16</span>
+                </div>
+                <p class="overtime-note">Still counting. Still yours to stop.</p>
+              </div>
+
+              <div class="film-layer film-layer-break">
+                <span class="film-bell-ping film-bell-ping-green"></span>
+                <figure class="film-shot film-popup-shot">
+                  <img src="/assets/img/film-break.jpg" width="708" height="262" loading="lazy" alt="">
+                </figure>
+              </div>
             </div>
-            <div class="data-row">
-              <dt class="caption-3">Slack token</dt>
-              <dd><code>Your keychain</code></dd>
-            </div>
-          </dl>
-          <p class="caption-2 data-card-note">To back up, use Settings &gt; Data &amp; Sync &gt; Export &gt; Backup, or pick a sync folder. Restoring brings back what is missing and never replaces a session with an older version.</p>
+          </div>
+
+          <div class="film-hint" aria-hidden="true">
+            <span>Scroll to play</span>
+            <svg class="icon"><use href="/assets/icons.svg#ph-arrow-down"></use></svg>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Install -->
-    <section class="section section-alt install-section" id="install" aria-labelledby="install-title">
-      <div class="container install-grid">
-        <div class="install-copy" data-reveal>
+    <section class="section install-v2" id="install" aria-labelledby="install-title">
+      <div class="container install-v2-grid">
+        <div class="install-v2-copy" data-reveal>
           <p class="eyebrow">Install</p>
-          <h2 class="heading-2" id="install-title">Up and running in a minute.</h2>
+          <h2 class="heading-2" id="install-title">From download to focus in a minute.</h2>
           <p class="body-7 section-sub">Free and open source under the MIT license. Built for Apple silicon Macs running macOS 27.3 or later.</p>
-          <div class="install-actions">
+          <div class="install-v2-actions">
             <a class="btn btn-primary btn-lg" href="https://github.com/irohit0001/stint/releases/download/v1.2/Stint-1.2.dmg">
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-download-simple"></use></svg>
               <span>Download Stint 1.2</span>
@@ -559,45 +570,45 @@
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-arrow-up-right"></use></svg>
             </a>
           </div>
-          <p class="caption-2 install-meta">Version 1.2 · 2.1 MB disk image · Apple silicon · macOS 27.3 or later</p>
-          <div class="install-note">
-            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-info"></use></svg>
-            <p class="body-6">No Apple account is needed. macOS asks for confirmation once because Stint is not notarized. If you would rather skip that, build it yourself with Xcode 27.3.</p>
-          </div>
+          <p class="caption-2 install-v2-meta">Version 1.2 · 2.1 MB disk image · Apple silicon · macOS 27.3 or later</p>
         </div>
 
-        <ol class="install-steps" data-reveal data-reveal-delay="1">
-          <li class="install-step">
-            <span class="caption-3 step-num">01</span>
+        <ol class="install-quick" data-reveal data-reveal-delay="1" aria-label="Three steps to install Stint">
+          <li class="install-quick-row">
+            <span class="install-quick-num">01</span>
             <div>
-              <h3 class="title-1">Download the disk image.</h3>
-              <p class="body-6">Grab Stint 1.2 from the latest release and open the DMG file. It includes the app and a shortcut to Applications.</p>
+              <h3 class="title-2">Open the disk image.</h3>
+              <p class="body-6">Download Stint 1.2 and open the DMG.</p>
             </div>
           </li>
-          <li class="install-step">
-            <span class="caption-3 step-num">02</span>
+          <li class="install-quick-row">
+            <span class="install-quick-num">02</span>
             <div>
-              <h3 class="title-1">Drag Stint into Applications.</h3>
-              <p class="body-6">Eject the disk, then open Stint from your Applications folder. It appears in the menu bar, ready for your first session.</p>
+              <h3 class="title-2">Drag Stint into Applications.</h3>
+              <p class="body-6">Eject the disk, then open Stint from Applications.</p>
             </div>
           </li>
-          <li class="install-step">
-            <span class="caption-3 step-num">03</span>
+          <li class="install-quick-row">
+            <span class="install-quick-num">03</span>
             <div>
-              <h3 class="title-1">Approve it once.</h3>
-              <p class="body-6">macOS says it cannot check the app. Close that message, go to System Settings &gt; Privacy &amp; Security, scroll down and click Open Anyway. You only do this once.</p>
+              <h3 class="title-2">Approve it once.</h3>
+              <p class="body-6">If macOS says it can't check the app, close that message and click <strong>Open Anyway</strong> in System Settings › Privacy &amp; Security.</p>
             </div>
+          </li>
+          <li class="install-quick-note">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-info"></use></svg>
+            <p class="body-6">That's only needed because Stint isn't notarized by Apple. No Apple account is required, and you can build it yourself instead.</p>
           </li>
         </ol>
       </div>
     </section>
 
     <!-- FAQ -->
-    <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+    <section class="section faq-section faq-v2" id="faq" aria-labelledby="faq-title">
       <div class="container faq-grid">
         <div class="faq-head" data-reveal>
           <p class="eyebrow">Questions</p>
-          <h2 class="heading-2" id="faq-title">Good to know before you start.</h2>
+          <h2 class="heading-2" id="faq-title">Good to know.</h2>
           <p class="body-7 section-sub">The short answers. The full guide lives in the <a class="inline-link" href="https://github.com/irohit0001/stint#readme" target="_blank" rel="noopener noreferrer">Stint README</a>.</p>
         </div>
 
@@ -610,7 +621,7 @@
               </button>
             </h3>
             <div class="faq-panel" id="faq-a1" role="region" aria-labelledby="faq-q1">
-              <div class="faq-panel-inner"><p class="body-6">Yes. Stint is open source under the MIT license. There is no paid tier, no account and no advertising.</p></div>
+              <div class="faq-panel-inner"><p class="body-6">Yes. Stint is open source under the MIT license. There is no paid tier, no account, no advertising and no tracking.</p></div>
             </div>
           </div>
 
@@ -653,60 +664,12 @@
           <div class="faq-item">
             <h3 class="faq-question">
               <button class="faq-trigger" type="button" id="faq-q5" aria-expanded="false" aria-controls="faq-a5">
-                <span>Can I pause or change the length during a session?</span>
-                <span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-plus"></use></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-a5" role="region" aria-labelledby="faq-q5">
-              <div class="faq-panel-inner"><p class="body-6">Yes. Click the timer while it runs for a small card with pause and stop. Drag the dot on the ring to change the length for this session only, or keep several duration sets for good. Commitment mode turns off pausing, skipping and quitting if you want fewer exits.</p></div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <h3 class="faq-question">
-              <button class="faq-trigger" type="button" id="faq-q6" aria-expanded="false" aria-controls="faq-a6">
                 <span>Does it block distracting apps and websites?</span>
                 <span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-plus"></use></svg></span>
               </button>
             </h3>
-            <div class="faq-panel" id="faq-a6" role="region" aria-labelledby="faq-q6">
+            <div class="faq-panel" id="faq-a5" role="region" aria-labelledby="faq-q5">
               <div class="faq-panel-inner"><p class="body-6">Yes. During focus, Stint can block apps and websites in Safari, Chrome and other browsers. Firefox does not let other apps read or change its tabs, so its sites cannot be blocked. You can block the whole Firefox app instead.</p></div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <h3 class="faq-question">
-              <button class="faq-trigger" type="button" id="faq-q7" aria-expanded="false" aria-controls="faq-a7">
-                <span>Does Stint need an account or an internet connection?</span>
-                <span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-plus"></use></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-a7" role="region" aria-labelledby="faq-q7">
-              <div class="faq-panel-inner"><p class="body-6">No. Everything stays on your Mac unless you turn on iCloud Drive sync, Slack status or a calendar. Finished sessions can sync between your Macs through iCloud Drive. The running timer does not sync, and there is no iPhone or Apple Watch app.</p></div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <h3 class="faq-question">
-              <button class="faq-trigger" type="button" id="faq-q8" aria-expanded="false" aria-controls="faq-a8">
-                <span>What happens if I lock my Mac or close the lid?</span>
-                <span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-plus"></use></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-a8" role="region" aria-labelledby="faq-q8">
-              <div class="faq-panel-inner"><p class="body-6">Sleeping or locking your Mac pauses focus. When you return, Resume leaves the time away out and I Was Working counts it. Breaks keep counting while you are away. During a break Stint keeps the Mac awake so it can ring, while the screen can still turn off. It cannot ring with the lid closed.</p></div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <h3 class="faq-question">
-              <button class="faq-trigger" type="button" id="faq-q9" aria-expanded="false" aria-controls="faq-a9">
-                <span>Can I control Stint from the keyboard or other apps?</span>
-                <span class="faq-icon" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#ph-plus"></use></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-a9" role="region" aria-labelledby="faq-q9">
-              <div class="faq-panel-inner"><p class="body-6">Yes. Use ⌘1 to ⌘5 to switch views, and start or control sessions from Shortcuts, Siri, Spotlight, widgets or Stint links. You can also run your own scripts when focus or a break starts and ends. The <a class="inline-link" href="#automation">automation section</a> has the details.</p></div>
             </div>
           </div>
         </div>
@@ -718,9 +681,9 @@
       <div class="container">
         <div class="final-card" data-reveal>
           <img class="final-icon" src="/assets/img/app-icon.svg" width="72" height="72" alt="" loading="lazy">
-          <p class="eyebrow final-eyebrow">One last thing</p>
-          <h2 class="heading-1 final-title" id="final-title">Make your time visible.</h2>
-          <p class="body-7 final-lead">Install Stint, start a focus session from the menu bar, and let the timer wait for you.</p>
+          <p class="eyebrow final-eyebrow">Start with one session</p>
+          <h2 class="heading-1 final-title" id="final-title">Tomorrow can feel different.</h2>
+          <p class="body-7 final-lead">You don't need another productivity system. You need one honest hour — and a timer that waits for you.</p>
           <div class="final-actions">
             <a class="btn btn-primary btn-lg" href="https://github.com/irohit0001/stint/releases/download/v1.2/Stint-1.2.dmg">
               <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-download-simple"></use></svg>
@@ -751,9 +714,10 @@
       <nav class="footer-nav" aria-label="Footer">
         <div class="footer-col">
           <p class="caption-3 footer-col-title">Stint</p>
-          <a href="#loop">The loop</a>
           <a href="#features">Features</a>
-          <a href="#screens">Screens</a>
+          <a href="#screens">Inside Stint</a>
+          <a href="#film">The film</a>
+          <a href="#anywhere">Start from anywhere</a>
           <a href="#install">Install</a>
           <a href="#faq">FAQ</a>
         </div>

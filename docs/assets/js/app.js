@@ -9,6 +9,10 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var root = document.documentElement;
 
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
   function rafThrottle(fn) {
     var queued = false;
     return function () {
@@ -198,7 +202,7 @@
     var start = vh * 0.82;
     var end = vh * 0.4;
     var progress = (start - rect.top) / (start - end);
-    progress = Math.max(0, Math.min(1, progress));
+    progress = clamp(progress, 0, 1);
     var litCount = progress * (words.length + 2.5);
     words.forEach(function (word, index) {
       word.classList.toggle('is-lit', index < litCount);
@@ -206,7 +210,68 @@
   }
 
   /* ------------------------------------------------------------------------
-     Header, nav and tagline on scroll
+     The film: scroll-scrubbed session
+     Progress 0..1 over the tall track; four scenes share the range equally.
+     ------------------------------------------------------------------------ */
+
+  var film = document.querySelector('[data-film]');
+
+  if (film) {
+    var filmScenes = Array.prototype.slice.call(film.querySelectorAll('[data-film-scene]'));
+    var filmChapters = Array.prototype.slice.call(film.querySelectorAll('[data-film-chapter]'));
+    var filmCount = film.querySelector('[data-film-count]');
+    var filmScene = -1;
+    var filmStarted = false;
+    var lastCount = '';
+
+    var updateFilm = function () {
+      var rect = film.getBoundingClientRect();
+      var span = film.offsetHeight - window.innerHeight;
+      var progress = span > 0 ? clamp(-rect.top / span, 0, 1) : 0;
+
+      film.style.setProperty('--film-p', progress.toFixed(4));
+
+      var started = progress > 0.02;
+      if (started !== filmStarted) {
+        filmStarted = started;
+        film.setAttribute('data-started', String(started));
+      }
+
+      var index = Math.min(3, Math.floor(progress * 4));
+      if (index !== filmScene) {
+        filmScene = index;
+        film.setAttribute('data-scene', String(index));
+        filmScenes.forEach(function (scene, i) {
+          scene.classList.toggle('is-active', i === index);
+        });
+        filmChapters.forEach(function (chapter, i) {
+          chapter.classList.toggle('is-active', i === index);
+        });
+      }
+
+      if (filmCount) {
+        var countText = '+0:16';
+        if (index === 2) {
+          var local = clamp((progress - 0.5) / 0.25, 0, 1);
+          var over = Math.min(59, 13 + Math.floor(local * 46));
+          countText = '+' + Math.floor(over / 60) + ':' + String(over % 60).padStart(2, '0');
+        }
+        if (countText !== lastCount) {
+          lastCount = countText;
+          filmCount.textContent = countText;
+        }
+      }
+    };
+
+    var updateFilmScroll = rafThrottle(updateFilm);
+    window.addEventListener('scroll', updateFilmScroll, { passive: true });
+    window.addEventListener('resize', updateFilmScroll);
+    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', updateFilmScroll);
+    updateFilm();
+  }
+
+  /* ------------------------------------------------------------------------
+     Header, nav, tagline and film on scroll
      ------------------------------------------------------------------------ */
 
   var onScroll = rafThrottle(function () {
@@ -225,7 +290,7 @@
      Screens tabs
      ------------------------------------------------------------------------ */
 
-  var tabList = document.querySelector('.screen-tabs');
+  var tabList = document.querySelector('[data-screen-tabs]');
 
   if (tabList) {
     var tabs = Array.prototype.slice.call(tabList.querySelectorAll('[role="tab"]'));
@@ -323,6 +388,7 @@
   Array.prototype.slice.call(document.querySelectorAll('[data-copy]')).forEach(function (button) {
     var label = button.querySelector('.copy-label');
     var original = label ? label.textContent : 'Copy';
+    var originalAria = button.getAttribute('aria-label') || 'Copy link';
     var resetTimer = null;
 
     button.addEventListener('click', function () {
@@ -331,12 +397,12 @@
         if (!ok) return;
         button.classList.add('is-copied');
         if (label) label.textContent = 'Copied';
-        button.setAttribute('aria-label', 'Copied Stint link to clipboard');
+        button.setAttribute('aria-label', 'Copied to clipboard');
         window.clearTimeout(resetTimer);
         resetTimer = window.setTimeout(function () {
           button.classList.remove('is-copied');
           if (label) label.textContent = original;
-          button.setAttribute('aria-label', 'Copy example Stint link');
+          button.setAttribute('aria-label', originalAria);
         }, 1800);
       });
     });
@@ -349,422 +415,4 @@
   Array.prototype.slice.call(document.querySelectorAll('[data-year]')).forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
   });
-
-  /* ------------------------------------------------------------------------
-     Interactive timer demo
-     A browser-sized version of Stint's real decision flow:
-     focus runs out -> it rings and keeps counting -> you choose.
-     ------------------------------------------------------------------------ */
-
-  var demo = document.getElementById('demo');
-
-  if (demo) {
-    var FOCUS_SECONDS = 10;
-    var BREAK_SECONDS = 5;
-
-    var demoEls = {
-      badge: document.getElementById('demo-badge'),
-      reset: document.getElementById('demo-reset'),
-      task: document.getElementById('demo-task'),
-      time: document.getElementById('demo-time'),
-      sub: document.getElementById('demo-sub'),
-      status: document.getElementById('demo-status'),
-      controls: document.getElementById('demo-controls'),
-      ring: document.getElementById('demo-ring-progress')
-    };
-
-    var demoState = {
-      phase: 'focus',
-      mode: 'idle', // idle | running | paused | ringing | kept | done
-      totalMs: FOCUS_SECONDS * 1000,
-      remainingMs: FOCUS_SECONDS * 1000,
-      overMs: 0,
-      endAt: 0,
-      overAt: 0,
-      endedCompleted: false,
-      ticker: null,
-      controlsKey: '',
-      renderedTime: '',
-      renderedSub: ''
-    };
-
-    var now = function () {
-      return window.performance && window.performance.now ? window.performance.now() : Date.now();
-    };
-
-    var formatTime = function (totalSeconds) {
-      var safe = Math.max(0, Math.floor(totalSeconds));
-      var minutes = Math.floor(safe / 60);
-      var seconds = safe % 60;
-      return minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
-    };
-
-    var iconUse = function (name) {
-      return '<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#ph-' + name + '"></use></svg>';
-    };
-
-    var buttonHtml = function (action, label, icon, tone) {
-      return (
-        '<button class="btn ' + tone + '" type="button" data-action="' + action + '">' +
-        iconUse(icon) +
-        '<span>' + label + '</span>' +
-        '</button>'
-      );
-    };
-
-    var getControls = function () {
-      var phase = demoState.phase;
-      var mode = demoState.mode;
-
-      if (mode === 'idle' || mode === 'done') {
-        return [
-          { action: 'start-focus', label: 'Start focus', icon: 'play', tone: 'btn-primary' },
-          { action: 'start-break', label: 'Start a break', icon: 'coffee', tone: 'btn-ghost' }
-        ];
-      }
-
-      if (mode === 'running') {
-        return [
-          { action: 'pause', label: 'Pause', icon: 'pause', tone: 'btn-ghost' },
-          { action: 'stop', label: 'Stop', icon: 'stop', tone: 'btn-quiet' }
-        ];
-      }
-
-      if (mode === 'paused') {
-        return [
-          { action: 'resume', label: 'Resume', icon: 'play', tone: 'btn-primary' },
-          { action: 'stop', label: 'Stop', icon: 'stop', tone: 'btn-quiet' }
-        ];
-      }
-
-      if (phase === 'focus' && mode === 'ringing') {
-        return [
-          { action: 'start-break', label: 'Start Break', icon: 'coffee', tone: 'btn-primary' },
-          { action: 'keep-going', label: 'Keep Going', icon: 'arrow-right', tone: 'btn-ghost' },
-          { action: 'stop', label: 'Stop', icon: 'stop', tone: 'btn-quiet' }
-        ];
-      }
-
-      if (phase === 'focus' && mode === 'kept') {
-        return [
-          { action: 'start-break', label: 'Start Break', icon: 'coffee', tone: 'btn-primary' },
-          { action: 'stop', label: 'Stop', icon: 'stop', tone: 'btn-quiet' }
-        ];
-      }
-
-      if (phase === 'break' && mode === 'ringing') {
-        return [
-          { action: 'start-focus', label: 'Start Focus', icon: 'play', tone: 'btn-primary' },
-          { action: 'keep-resting', label: 'Keep Resting', icon: 'coffee', tone: 'btn-ghost' },
-          { action: 'stop', label: 'Stop', icon: 'stop', tone: 'btn-quiet' }
-        ];
-      }
-
-      if (phase === 'break' && mode === 'kept') {
-        return [
-          { action: 'start-focus', label: 'Start Focus', icon: 'play', tone: 'btn-primary' },
-          { action: 'stop', label: 'Stop', icon: 'stop', tone: 'btn-quiet' }
-        ];
-      }
-
-      return [];
-    };
-
-    var demoVisualState = function () {
-      if (demoState.mode === 'kept') return 'overtime';
-      return demoState.mode;
-    };
-
-    var demoCopy = function () {
-      var phase = demoState.phase;
-      var mode = demoState.mode;
-      var focus = phase === 'focus';
-
-      if (mode === 'idle') {
-        return {
-          task: focus ? 'Deep work' : 'Step away',
-          sub: focus ? 'Focus time remaining' : 'Break time remaining',
-          badge: focus ? 'Focus · 10 sec' : 'Break · 5 sec',
-          status: focus
-            ? 'Press start to try a short focus session.'
-            : 'Press start to step away for a few seconds.'
-        };
-      }
-
-      if (mode === 'running') {
-        return {
-          task: focus ? 'Deep work' : 'Step away',
-          sub: focus ? 'Focus time remaining' : 'Break time remaining',
-          badge: focus ? 'Focus · 10 sec' : 'Break · 5 sec',
-          status: focus
-            ? 'Focusing. Stint sits in the menu bar while you work.'
-            : 'Break time. Step away from the screen.'
-        };
-      }
-
-      if (mode === 'paused') {
-        return {
-          task: focus ? 'Deep work' : 'Step away',
-          sub: 'Paused',
-          badge: 'Paused',
-          status: focus
-            ? 'Paused. Pick up where you left off.'
-            : 'Break paused. Take your time.'
-        };
-      }
-
-      if (mode === 'ringing') {
-        return {
-          task: focus ? 'Deep work' : 'Step away',
-          sub: 'Counted over',
-          badge: focus ? 'Time is up' : 'Break is over',
-          status: focus
-            ? 'Focus time is up, and Stint keeps counting. What comes next?'
-            : 'Break is over. Ready for the next round?'
-        };
-      }
-
-      if (mode === 'kept') {
-        return {
-          task: focus ? 'Deep work' : 'Step away',
-          sub: 'Counted over',
-          badge: focus ? 'Still counting' : 'Still resting',
-          status: focus
-            ? 'Still counting. Press Stop when you are done.'
-            : 'Still resting. Press Stop when you are ready.'
-        };
-      }
-
-      // done
-      return {
-        task: focus ? 'Deep work' : 'Step away',
-        sub: 'Session ended',
-        badge: 'Demo complete',
-        status: demoState.endedCompleted
-          ? focus
-            ? 'Session saved with its note and length. Nice work.'
-            : 'Break done. Start a focus whenever you are ready.'
-          : 'Session ended early. Start another whenever you like.'
-      };
-    };
-
-    var currentDisplaySeconds = function () {
-      var mode = demoState.mode;
-      if (mode === 'ringing' || mode === 'kept') {
-        return Math.floor(demoState.overMs / 1000);
-      }
-      if (mode === 'done') {
-        if (demoState.endedCompleted) return 0;
-        return Math.ceil(demoState.remainingMs / 1000);
-      }
-      return Math.ceil(demoState.remainingMs / 1000);
-    };
-
-    var currentRingOffset = function () {
-      var mode = demoState.mode;
-      if (mode === 'idle') return 100;
-      if (mode === 'ringing' || mode === 'kept') return 0;
-      if (mode === 'done') {
-        if (demoState.endedCompleted) return 100;
-      }
-      var ratio = demoState.totalMs > 0 ? demoState.remainingMs / demoState.totalMs : 0;
-      ratio = Math.max(0, Math.min(1, ratio));
-      return 100 - ratio * 100;
-    };
-
-    var paintTime = function (force) {
-      var seconds = currentDisplaySeconds();
-      var text = formatTime(seconds);
-      if (force || text !== demoState.renderedTime) {
-        demoState.renderedTime = text;
-        demoEls.time.textContent = text;
-      }
-      var ringOffset = currentRingOffset();
-      if (force || demoEls.ring.getAttribute('data-offset') !== String(ringOffset)) {
-        demoEls.ring.setAttribute('data-offset', String(ringOffset));
-        demoEls.ring.style.strokeDashoffset = String(ringOffset);
-      }
-    };
-
-    var renderDemo = function (force) {
-      var copy = demoCopy();
-      demo.setAttribute('data-phase', demoState.phase);
-      demo.setAttribute('data-state', demoVisualState());
-
-      demoEls.badge.textContent = copy.badge;
-
-      if (force || demoEls.task.textContent !== copy.task) demoEls.task.textContent = copy.task;
-      if (force || demoState.renderedSub !== copy.sub) {
-        demoState.renderedSub = copy.sub;
-        demoEls.sub.textContent = copy.sub;
-      }
-
-      if (force || demoEls.status.textContent !== copy.status) {
-        demoEls.status.textContent = copy.status;
-      }
-
-      paintTime(force);
-
-      var controls = getControls();
-      var controlsKey = demoState.phase + ':' + demoState.mode;
-      if (controlsKey !== demoState.controlsKey) {
-        var active = document.activeElement;
-        var hadFocus = !!(active && demoEls.controls.contains(active));
-        var previousAction = hadFocus && active.getAttribute ? active.getAttribute('data-action') : null;
-
-        demoEls.controls.innerHTML = controls
-          .map(function (item) {
-            return buttonHtml(item.action, item.label, item.icon, item.tone);
-          })
-          .join('');
-        demoState.controlsKey = controlsKey;
-
-        if (hadFocus) {
-          var target =
-            (previousAction &&
-              demoEls.controls.querySelector('[data-action="' + previousAction + '"]')) ||
-            demoEls.controls.querySelector('button');
-          if (target) target.focus();
-        }
-      }
-    };
-
-    var stopTicker = function () {
-      if (demoState.ticker !== null) {
-        window.clearInterval(demoState.ticker);
-        demoState.ticker = null;
-      }
-    };
-
-    var advance = function () {
-      var stamp = now();
-
-      if (demoState.mode === 'running') {
-        var left = demoState.endAt - stamp;
-        if (left <= 0) {
-          demoState.remainingMs = 0;
-          demoState.overMs = 0;
-          demoState.overAt = demoState.endAt;
-          demoState.mode = 'ringing';
-          demoState.endedCompleted = true;
-          renderDemo(false);
-          return;
-        }
-        demoState.remainingMs = left;
-      } else if (demoState.mode === 'ringing' || demoState.mode === 'kept') {
-        demoState.overMs = Math.max(0, stamp - demoState.overAt);
-      }
-
-      paintTime(false);
-    };
-
-    var ensureTicker = function () {
-      if (demoState.ticker !== null) return;
-      demoState.ticker = window.setInterval(advance, 100);
-    };
-
-    var resetDemo = function (phase) {
-      stopTicker();
-      demoState.phase = phase || 'focus';
-      demoState.mode = 'idle';
-      demoState.totalMs = (demoState.phase === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS) * 1000;
-      demoState.remainingMs = demoState.totalMs;
-      demoState.overMs = 0;
-      demoState.endAt = 0;
-      demoState.overAt = 0;
-      demoState.endedCompleted = false;
-      renderDemo(true);
-    };
-
-    var startSession = function (phase) {
-      stopTicker();
-      demoState.phase = phase;
-      demoState.mode = 'running';
-      demoState.totalMs = (phase === 'focus' ? FOCUS_SECONDS : BREAK_SECONDS) * 1000;
-      demoState.remainingMs = demoState.totalMs;
-      demoState.overMs = 0;
-      demoState.endedCompleted = false;
-      demoState.endAt = now() + demoState.totalMs;
-      renderDemo(true);
-      ensureTicker();
-    };
-
-    var pauseSession = function () {
-      if (demoState.mode !== 'running') return;
-      demoState.remainingMs = Math.max(0, demoState.endAt - now());
-      demoState.mode = 'paused';
-      stopTicker();
-      renderDemo(true);
-    };
-
-    var resumeSession = function () {
-      if (demoState.mode !== 'paused') return;
-      demoState.endAt = now() + demoState.remainingMs;
-      demoState.mode = 'running';
-      renderDemo(true);
-      ensureTicker();
-    };
-
-    var keepGoing = function () {
-      if (demoState.mode !== 'ringing') return;
-      demoState.mode = 'kept';
-      demoState.overMs = Math.max(0, now() - demoState.overAt);
-      renderDemo(true);
-      ensureTicker();
-    };
-
-    var stopSession = function () {
-      if (demoState.mode === 'running') {
-        demoState.remainingMs = Math.max(0, demoState.endAt - now());
-      }
-      stopTicker();
-      demoState.mode = 'done';
-      renderDemo(true);
-    };
-
-    demoEls.controls.addEventListener('click', function (event) {
-      var button = event.target.closest('button[data-action]');
-      if (!button) return;
-
-      switch (button.getAttribute('data-action')) {
-        case 'start-focus':
-          startSession('focus');
-          break;
-        case 'start-break':
-          startSession('break');
-          break;
-        case 'pause':
-          pauseSession();
-          break;
-        case 'resume':
-          resumeSession();
-          break;
-        case 'keep-going':
-        case 'keep-resting':
-          keepGoing();
-          break;
-        case 'stop':
-          stopSession();
-          break;
-        default:
-          break;
-      }
-    });
-
-    if (demoEls.reset) {
-      demoEls.reset.addEventListener('click', function () {
-        resetDemo('focus');
-      });
-    }
-
-    // Pause an unattended demo when the tab is hidden, then let the clock catch up.
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) return;
-      if (demoState.mode === 'running' || demoState.mode === 'ringing' || demoState.mode === 'kept') {
-        advance();
-      }
-    });
-
-    resetDemo('focus');
-  }
 })();
