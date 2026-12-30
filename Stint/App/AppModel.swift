@@ -54,7 +54,7 @@ import Observation
         guard statusItem == nil else { return }
         history.onError = { Self.report("Stint could not save to its history.", "\($0)") }
         hooks.onFailure = { [weak self] in self?.hookProblem = $0 }
-        statusItem = StatusItemController(focus: focus, settings: settings, onPanel: { [alerts] in alerts.panel(isOpen: $0) })
+        statusItem = StatusItemController(focus: focus, settings: settings, color: { [focus, history] in focus.engine.phase.tint(history.category(focus.categoryID)) }, onPanel: { [alerts] in alerts.panel(isOpen: $0) })
         focus.restore()
         blocker.putBack()
         hotKeys = HotKeyCenter(settings: settings) { [weak self] in self?.perform($0) }

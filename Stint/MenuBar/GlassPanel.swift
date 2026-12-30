@@ -73,9 +73,9 @@ class GlassPanel: NSPanel {
 extension View {
     /// Glass behind the content rather than around it. Content inside glass has its colours remixed by
     /// the system, which turned an orange button pale yellow in dark mode.
-    func onGlass(radius: CGFloat) -> some View {
+    func onGlass(radius: CGFloat, isDark: Bool = false) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous), margins = GlassPanel.margins
-        return background { Color.clear.glassEffect(.regular, in: shape) }
+        return background { Color.clear.glassEffect(isDark ? .regular.tint(.black.opacity(0.7)) : .regular, in: shape).transformEnvironment(\.colorScheme) { if isDark { $0 = .dark } } }
             .padding(margins)
             .background {
                 // Glass in a window without the keyboard has no shadow, so this adds one. It is cut out under the glass,

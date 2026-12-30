@@ -12,9 +12,10 @@ final class TimerPanel {
 
     var isShown: Bool { window != nil }
 
-    func show(under button: NSStatusBarButton?) {
+    /// While the timer runs, it opens as a small card, unless all of it is asked for.
+    func show(under button: NSStatusBarButton?, whole: Bool = false) {
         guard window == nil else { return }
-        let host = NSHostingController(rootView: PanelView(close: { [weak self] in self?.close() }).environment(\.appModel, .shared).looksActiveInTests())
+        let host = NSHostingController(rootView: PanelView(showsAll: whole || !AppModel.shared.focus.engine.isCounting, close: { [weak self] in self?.close() }).environment(\.appModel, .shared).looksActiveInTests())
         host.sizingOptions = .preferredContentSize
         #if DEBUG
         let window = Paths.isTestRun ? FrontGlassPanel(takesKeyboard: true, level: .popUpMenu) : GlassPanel(takesKeyboard: true, level: .popUpMenu)

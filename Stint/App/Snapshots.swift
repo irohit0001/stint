@@ -31,6 +31,7 @@ enum Snapshots {
                 if wanted == nil || wanted!.contains("stopwatch") { await stopwatches(mode) }
                 if wanted == nil || wanted!.contains("log") { await logs(mode) }
                 if wanted == nil || wanted!.contains("goals") { await goals(mode) }
+                if wanted == nil || wanted!.contains("capsule") { await capsules(mode) }
                 if wanted == nil || wanted!.contains("main") { await mainPages(mode) }
                 if wanted == nil || wanted!.contains("settings") { await settingsTabs(mode) }
                 if wanted == nil || wanted!.contains("break") { await breakScreen(mode) }
@@ -62,6 +63,66 @@ enum Snapshots {
         model.focus.dismissReflection()
         model.focus.discard()
         model.focus.pick(nil)
+    }
+
+    /// The capsule in every state, larger than life, and the card that a click on it shows.
+    private static func capsules(_ mode: String) async {
+        let focus = model.focus
+        var shown: [(String, NSImage)] = []
+        func keep(_ name: String) { if let image = model.statusItem.button?.image { shown.append((name, image)) } }
+        func card(_ name: String) async {
+            model.statusItem.togglePanel()
+            await shootOnPaper(model.statusItem.panelForSnapshot, "\(mode)-capsule-\(name)")
+            model.statusItem.togglePanel()
+        }
+        func start(_ phase: Phase, _ minutes: Double, stopwatch: Bool = false) {
+            Paths.clockOffset = -minutes * 60
+            focus.start(phase, stopwatch: stopwatch)
+            Paths.clockOffset = 0
+            focus.systemDidWake()
+        }
+        let usual = model.settings.prefs.menuBarStyle
+        model.settings.prefs.menuBarStyle = .seconds
+        keep("idle")
+        for (index, category) in model.history.categories.enumerated() {
+            focus.pick(category.id)
+            start(.focus, Double(index + 1) * 5.2)
+            keep(category.name)
+            if index == 0 { await card("1-focus") }
+        }
+        focus.pause()
+        keep("paused")
+        await card("2-paused")
+        focus.discard()
+        start(.focus, 27.2)
+        keep("over")
+        focus.discard()
+        start(.focus, 83.4, stopwatch: true)
+        keep("stopwatch")
+        await card("3-stopwatch")
+        focus.discard()
+        focus.pick(nil)
+        start(.shortBreak, 1.3)
+        keep("break")
+        await card("4-break")
+        model.settings.prefs.menuBarStyle = .minutes
+        keep("minutes")
+        model.settings.prefs.menuBarStyle = .icon
+        keep("ring only")
+        model.settings.prefs.menuBarStyle = usual
+        focus.discard()
+        let sheet = VStack(alignment: .leading, spacing: 10) {
+            ForEach(shown, id: \.0) { name, image in
+                HStack(spacing: 14) {
+                    Text(name).frame(width: 90, alignment: .trailing)
+                    Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
+                }
+            }
+        }
+        .foregroundStyle(.white).padding(20).background(LinearGradient(colors: [.indigo, .blue], startPoint: .leading, endPoint: .trailing))
+        let renderer = ImageRenderer(content: sheet)
+        renderer.scale = 4
+        if let image = renderer.nsImage, let data = image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:))?.representation(using: .png, properties: [:]) { try? data.write(to: folder.appending(path: "\(mode)-capsule-0-all.png")) }
     }
 
     /// The page with the daily goal, durations and categories, and the durations' name in the panel at its longest.
@@ -146,7 +207,7 @@ enum Snapshots {
     }
 
     private static func panel(_ name: String) async {
-        model.statusItem.togglePanel()
+        model.statusItem.togglePanel(whole: true)
         await shootOnPaper(model.statusItem.panelForSnapshot, name)
         model.statusItem.togglePanel()
     }

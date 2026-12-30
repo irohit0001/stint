@@ -1,6 +1,7 @@
 import AppKit
+import SwiftUI
 
-/// The menu bar item: a ring that empties and, if wanted, the time left.
+/// The menu bar item: a plain icon, and while the timer runs a capsule with a ring that empties and, if wanted, the time.
 final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegate {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let focus: FocusController
@@ -8,16 +9,25 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     private let panel: TimerPanel
     private var ticker: (any DispatchSourceTimer)?
     private var tickLength: TimeInterval = 0
-    private var shown: (symbol: String, step: Int, text: String) = ("", -1, "")
+    private let color: () -> Color
+    private struct Face: Equatable {
+        var glyph: TimerCapsule.Glyph
+        var text = ""
+        /// None while idle, when the icon looks like all the others.
+        var color: Color?
+        var isDimmed = false
+    }
+    private var shown: Face?
     private var screenIsOff = false
     private var rightClicks: Any?
 
     /// Where the popup hangs from.
     var button: NSStatusBarButton? { item.button }
 
-    init(focus: FocusController, settings: SettingsStore, onPanel: @escaping (Bool) -> Void) {
+    init(focus: FocusController, settings: SettingsStore, color: @escaping () -> Color, onPanel: @escaping (Bool) -> Void) {
         self.focus = focus
         self.settings = settings
+        self.color = color
         panel = TimerPanel()
         super.init()
         item.autosaveName = "Stint"
@@ -26,8 +36,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         if Paths.isTestRun { item.isVisible = UserDefaults.standard.bool(forKey: "visible") }
         #endif
         item.expandedInterfaceDelegate = self
-        item.button?.imagePosition = .imageLeading
-        item.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.menuBarFont(ofSize: 0).pointSize, weight: .regular)
+        item.button?.imagePosition = .imageOnly
         panel.onClose = { [weak self] in self?.item.expandedInterfaceSession?.cancel() }
         panel.onChange = onPanel
 
@@ -51,8 +60,8 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
 
     func statusItemDidEndExpandedInterfaceSession(_ statusItem: NSStatusItem, animated: Bool) { panel.hide() }
 
-    func togglePanel() {
-        if panel.isShown { panel.close() } else { panel.show(under: item.button) }
+    func togglePanel(whole: Bool = false) {
+        if panel.isShown { panel.close() } else { panel.show(under: item.button, whole: whole) }
     }
 
     #if DEBUG
@@ -110,13 +119,14 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         let engine = focus.engine, now = Date.now
         let left = engine.remaining(at: now)
 
-        let symbol = switch engine.status {
-        case .idle: "timer"
-        case .paused: "pause.circle"
-        case .overtime: "bell"
-        case .running: engine.isStopwatch ? "stopwatch" : engine.phase == .focus ? "ring" : "ring.break"
+        let glyph: TimerCapsule.Glyph = switch engine.status {
+        case .idle: .symbol("timer")
+        case .paused: .symbol("pause.fill")
+        case .overtime: .symbol("bell.fill")
+        case .running where engine.isStopwatch: .symbol("stopwatch")
+        // In steps, so that it isn't drawn again for a change nobody can see.
+        case .running: .ring(left: 1 - (engine.progress(at: now) * Double(Self.steps)).rounded(.down) / Double(Self.steps), isFocus: engine.phase == .focus)
         }
-        let step = engine.status == .running ? Int((engine.progress(at: now) * Double(Self.steps)).rounded(.down)) : 0
         let text = switch (engine.status, settings.prefs.menuBarStyle) {
         case (.idle, _), (_, .icon): ""
         case (_, .minutes) where engine.isStopwatch: "\(Int(engine.elapsed(at: now) / 60))m"
@@ -128,15 +138,12 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
 
         // Touch only what changed: every change makes the menu bar redraw.
-        if symbol != shown.symbol || step != shown.step { button.image = image(symbol, step: step) }
-        if text != shown.text {
-            // A fixed width per number of digits keeps the neighbours from shuffling every second.
-            if text.count != shown.text.count || symbol.isEmpty {
-                let widest = String(text.map { $0.isNumber ? "0" : $0 })
-                item.length = text.isEmpty ? NSStatusItem.variableLength : ceil((widest as NSString).size(withAttributes: [.font: button.font!]).width) + 32
-            }
-            button.title = text
+        let face = Face(glyph: glyph, text: text, color: engine.isActive ? color() : nil, isDimmed: engine.status == .paused)
+        if face != shown {
+            button.image = face.color.map { TimerCapsule.image(glyph, text: text, color: TimerCapsule.readable($0), isDimmed: face.isDimmed) }
+                ?? NSImage(systemSymbolName: "timer", accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 14, weight: .medium))
         }
+        shown = face
         let spoken = switch engine.status {
         case .idle: "Stint, ready"
         case _ where engine.isStopwatch: "Stint, \(engine.phaseName), \(Int(engine.elapsed(at: now) / 60)) minutes so far"
@@ -145,33 +152,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
         if spoken != lastSpoken { button.setAccessibilityLabel(spoken) }
         lastSpoken = spoken
-        shown = (symbol, step, text)
     }
 
     private var lastSpoken = ""
-
-    private func image(_ symbol: String, step: Int) -> NSImage? {
-        guard symbol.hasPrefix("ring") else {
-            return NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: 14, weight: .medium))
-        }
-        let left = 1 - Double(step) / Double(Self.steps)
-        let image = NSImage(size: NSSize(width: 16, height: 16), flipped: false) { @Sendable bounds in
-            let circle = bounds.insetBy(dx: 2, dy: 2)
-            NSColor.black.withAlphaComponent(0.3).setStroke()
-            let track = NSBezierPath(ovalIn: circle)
-            track.lineWidth = 2
-            track.stroke()
-            NSColor.black.set()
-            let arc = NSBezierPath()
-            arc.appendArc(withCenter: NSPoint(x: bounds.midX, y: bounds.midY), radius: circle.width / 2, startAngle: 90, endAngle: 90 - 360 * left, clockwise: true)
-            arc.lineWidth = 2
-            arc.lineCapStyle = .round
-            arc.stroke()
-            // A solid middle means focus, an open ring means break.
-            if symbol == "ring" { NSBezierPath(ovalIn: bounds.insetBy(dx: 5.5, dy: 5.5)).fill() }
-            return true
-        }
-        image.isTemplate = true
-        return image
-    }
 }

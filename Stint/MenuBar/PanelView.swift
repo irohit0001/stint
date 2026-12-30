@@ -1,14 +1,28 @@
 import SwiftUI
 
-/// What drops down from the menu bar.
+/// What drops down from the menu bar: a small card while the timer runs, or everything.
 struct PanelView: View {
     @Environment(\.appModel) private var model
     @FocusState private var isAtStart: Bool?
+    @State var showsAll: Bool
     let close: () -> Void
 
     var body: some View {
         let focus = model.focus, engine = focus.engine
         let tint = engine.phase.tint(model.history.category(focus.categoryID))
+        Group {
+            if showsAll || !engine.isCounting { everything(focus, engine, tint) } else {
+                TimerCard(focus: focus, tint: tint, showAll: { showsAll = true }, close: close)
+                    .background(alignment: .topLeading) { start }
+                    .defaultFocus($isAtStart, true)
+                    .onGlass(radius: 28, isDark: true)
+            }
+        }
+        // Once there is something to answer, it stays whole.
+        .onChange(of: engine.isCounting) { _, counts in if !counts { showsAll = true } }
+    }
+
+    private func everything(_ focus: FocusController, _ engine: TimerEngine, _ tint: Color) -> some View {
         VStack(spacing: 14) {
             HStack {
                 PhaseMenu(namesDurations: model.settings.prefs.preset.sessionsPerCycle <= 4)      // more dots leave no room

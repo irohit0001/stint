@@ -48,6 +48,11 @@ enum Checks {
             }
             return
         }
+        if what == "bar" {
+            // Only the menu bar item, a different category with every number.
+            model.focus.pick(model.history.categories.dropFirst(UserDefaults.standard.integer(forKey: "category")).first?.id)
+            return model.focus.start(.focus)
+        }
         if ["popup", "pill", "ringing"].contains(what) {
             Paths.clockOffset = -(model.settings.prefs.preset.duration(of: .focus) + (what == "ringing" ? 1 : 100))
             model.focus.start(.focus)
@@ -148,6 +153,7 @@ enum Checks {
                     try await stopwatch()
                     try await mouse()
                     try await dayLog()
+                    try await card()
                     try await note()
                 }
             } catch { check("ran to the end", false, error) }
@@ -628,6 +634,51 @@ enum Checks {
         focus.discard()
     }
 
+    /// The small card: pause, stop, and a click on the time for everything.
+    private static func card() async throws {
+        let focus = model.focus
+        focus.discard()
+        focus.start(.focus)
+        model.statusItem.togglePanel()
+        try await Task.sleep(for: .milliseconds(500))
+        guard let window = model.statusItem.panelForSnapshot else { return check("The card opens", false) }
+        let small = window.frame, edges = GlassPanel.margins
+        check("While the timer runs, a small card opens", small.height - edges.top - edges.bottom < 70, small)
+        try await click(31, 30, in: window)
+        check("Its first button pauses", focus.engine.status == .paused, focus.engine.status)
+        try await click(31, 30, in: window)
+        check("and goes on", focus.engine.status == .running, focus.engine.status)
+        try await click(230, 30, in: window)
+        try await Task.sleep(for: .milliseconds(300))
+        check("A click on the time shows everything, in the same place", window.frame.height > 400 && window.frame.maxY == small.maxY && window.frame.midX == small.midX && model.statusItem.panelForSnapshot === window, (small, window.frame))
+        try await click(152, 340, in: window)
+        check("which works like before", focus.engine.status == .paused, focus.engine.status)
+        focus.resume()
+        model.statusItem.togglePanel()
+
+        let before = model.history.sessions(focusOnly: false).count
+        Paths.clockOffset = -300
+        focus.start(.focus)
+        Paths.clockOffset = 0
+        model.statusItem.togglePanel()
+        try await Task.sleep(for: .milliseconds(400))
+        if let window = model.statusItem.panelForSnapshot { try await click(79, 30, in: window) }
+        check("Its second button stops, saves and closes it", focus.engine.status == .idle && model.statusItem.panelForSnapshot == nil && model.history.sessions(focusOnly: false).count == before + 1, focus.engine.status)
+
+        model.settings.prefs.commitment = true
+        focus.start(.focus)
+        model.statusItem.togglePanel()
+        try await Task.sleep(for: .milliseconds(400))
+        if let window = model.statusItem.panelForSnapshot { try await click(31, 30, in: window); try await click(79, 30, in: window) }
+        check("Commitment mode holds against the card", focus.engine.status == .running && model.statusItem.panelForSnapshot != nil, focus.engine.status)
+        model.settings.prefs.commitment = false
+        focus.discard()
+        try await Task.sleep(for: .milliseconds(200))
+        check("With the timer stopped elsewhere, it turns into the whole panel", (model.statusItem.panelForSnapshot?.frame.height ?? 0) > 400, model.statusItem.panelForSnapshot?.frame as Any)
+        model.statusItem.togglePanel()
+        check("Every colour can be read on the capsule", Palette.allCases.allSatisfy { TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color)) >= 4.5 }, Palette.allCases.map { "\($0) \(TimerCapsule.contrastOnBlack(TimerCapsule.readable($0.color)))" })
+    }
+
     /// Where the bar of the day and the choice in its log are, from the top left of their windows.
     static var bar = CGRect.zero, arrange = CGRect.zero
 
@@ -961,7 +1012,7 @@ enum Checks {
         focus.systemDidWake()
         focus.skip()
         guard focus.engine.phase.isBreak, let session = focus.lastFocus else { return check("The break follows", false, focus.engine) }
-        model.statusItem.togglePanel()
+        model.statusItem.togglePanel(whole: true)
         try await Task.sleep(for: .milliseconds(500))
         func field(in view: NSView?) -> NSTextField? {
             guard let view else { return nil }

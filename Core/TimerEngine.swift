@@ -58,6 +58,8 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
     /// Counts up until the user stops it. Without a planned end it never runs out, so it never rings either.
     var isStopwatch: Bool { planned == Self.noEnd }
     var phaseName: String { phase.name(isStopwatch: isStopwatch) }
+    /// On its way, with nothing to ask yet.
+    var isCounting: Bool { status == .running || status == .paused }
 
     func remaining(at now: Date) -> TimeInterval {
         switch status {
