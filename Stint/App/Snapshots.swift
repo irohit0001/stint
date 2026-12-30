@@ -297,6 +297,9 @@ enum Snapshots {
             try? await Task.sleep(for: .milliseconds(600))
             await shootOnPaper(model.alerts.popup.windowForSnapshot, "\(mode)-readme-\(name)", canvas: NSSize(width: 460, height: 210))
         }
+        // A day that is over, so that it is full at any time.
+        let navigation = model.windows.navigation, full = Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now
+        navigation.dayChanged(to: full)
         focus.pick(model.history.categories[0].id)
         focus.start(.focus, title: "Write the launch email")
         focus.setRemaining(17 * 60 + 24)
@@ -318,19 +321,17 @@ enum Snapshots {
         focus.setRemaining(17 * 60 + 24)
         for page in Page.allCases {
             model.windows.navigation.span = .month
-            model.windows.navigation.day = Calendar.current.date(byAdding: .day, value: -3, to: .now) ?? .now
             model.windows.showMain(page)
+            navigation.dayChanged(to: full)
+            navigation.day = navigation.today
             guard let window = model.windows.windowsForSnapshots.main else { continue }
             await shootOnPaper(window, "\(mode)-readme-\(page.rawValue)", canvas: NSSize(width: window.frame.width + 100, height: window.frame.height + 100))
         }
-        // The log of a day that is over, so that it is full at any time.
-        let navigation = model.windows.navigation
-        navigation.dayChanged(to: Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now)
         model.windows.showMain(.timer)
         Paths.defaults.set(false, forKey: "logInOrder")
         navigation.showsLog = true
         try? await Task.sleep(for: .milliseconds(700))
-        if let popover = NSApp.windows.first(where: { $0.isVisible && $0.className.contains("Popover") }) { await shootOnPaper(popover, "\(mode)-readme-log", canvas: NSSize(width: popover.frame.width + 60, height: popover.frame.height + 60)) }
+        if let window = model.windows.windowsForSnapshots.main { await shootOnPaper(window, "\(mode)-readme-log", canvas: NSSize(width: window.frame.width + 100, height: window.frame.height + 220)) }
         navigation.showsLog = false
         navigation.dayChanged()
         model.windows.windowsForSnapshots.main?.close()

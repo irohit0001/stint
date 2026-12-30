@@ -12,13 +12,15 @@ The sessions in these photos are made up.
 ## What it does
 
 - Rings when time is up, then keeps counting until you decide. Nothing switches by itself.
+- Counts without a time limit when you don't know how long something will take, and logs it when you stop.
 - Saves every session, with statistics by day, week, month and year.
+- Shows today against your goal, with a colour for each category.
 - Blocks apps, and websites in Safari, Chrome and other browsers, while you focus.
 - Works with Apple Calendar, Shortcuts, Siri, Spotlight, widgets, Control Center and Focus filters.
 - Updates your Slack status, if you want.
 - Syncs finished sessions between your Macs through iCloud Drive.
 - Exports your history.
-- Stays small: 3.3 MB on disk, and about 0.01% CPU while it waits in the menu bar.
+- Stays small: 3.6 MB on disk, and about 0.01% CPU while it waits in the menu bar.
 
 It has no account, no ads and no tracking.
 
@@ -26,8 +28,8 @@ It has no account, no ads and no tracking.
 
 You need a Mac with Apple silicon and macOS 27.3 or later.
 
-1. Download the zip file from the [latest release](https://github.com/irohit0001/stint/releases/latest) and open it.
-2. Drag **Stint** to your Applications folder and open it.
+1. Download the `.dmg` file from the [latest release](https://github.com/irohit0001/stint/releases/latest) and open it.
+2. Drag **Stint** onto the Applications folder in the window that appears. Then eject the disk and open Stint from Applications.
 3. macOS says it can't check the app. Close that message, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
 You do step 3 only once. macOS asks because Apple hasn't notarized the app, which takes a paid developer account. If you'd rather not, [build it yourself](#building-it).
@@ -39,6 +41,10 @@ You do step 3 only once. macOS asks because Apple hasn't notarized the app, whic
    - **Start Break** logs the session and starts the break.
    - **Keep Going** shrinks the popup to the running time. Click it when you're done.
    - **Stop** logs the session and starts nothing. Your break is lined up, and **Start Break** in the timer begins it when you're ready.
+   While the timer runs, a click on it shows a small card with pause and stop. Click the time on it for the rest.
+
+   <img src="Images/card.jpg" width="320" alt="A small dark card with pause, stop and the time left">
+
 3. A break ends the same way. It rings and keeps counting until you press **Start Focus**, **Keep Resting** or **Stop**.
 
 | Time is up | You keep going | The break is over |
@@ -49,10 +55,11 @@ Nothing ends or switches by itself. If you'd rather have that, turn on "Start br
 
 Good to know:
 
+- **Don't know how long it will take?** Press **∞** beside the start button and pick Focus or Break. It counts until you stop it, never rings, and is logged like the rest. For breaks, that's also ⇧⌘B, or for all of them in Settings > Timer.
 - **Different length, just this once:** drag the dot on the ring.
 - **Different lengths for good:** Settings > Timer. You can keep several sets, such as 25/5 and 50/10.
 - **Right-click** the menu bar timer for quick actions.
-- **⌘1 to ⌘4** switch between Timer, Day, History and Statistics.
+- **⌘1 to ⌘5** switch between Timer, Day, History, Statistics, and Goal & Categories.
 - **Popup in the way?** Drag it somewhere else.
 - **Do Not Disturb doesn't silence it.** The ring and the popup are Stint's own, not a notification.
 - **If you don't answer,** it rings for up to a minute, then again every 5 minutes. After three reminders that nobody hears, it stays quiet.
@@ -64,6 +71,14 @@ Good to know:
 - Sessions shorter than a minute aren't saved.
 
 ## Where your time went
+
+**Timer** shows today against your goal, one colour per category. Click the bar for the log, by category or in order.
+
+<img src="Images/log.jpg" width="820" alt="The log of a day, with the time and the sessions of each category">
+
+**Goal & Categories** is where you set the daily goal, pick your durations and arrange your categories.
+
+<img src="Images/goals.jpg" width="820" alt="The daily goal, the durations with the selected one ticked, and the categories">
 
 **Statistics** shows a day, week, month or year, by category and by time of day.
 
@@ -83,18 +98,21 @@ Good to know:
 | --- | --- |
 | Open Stint when you log in | Settings > General |
 | Show the ring, minutes or seconds in the menu bar | Settings > General |
-| Lengths, starting without asking, extra time, pausing when you're away | Settings > Timer |
+| Daily goal | Goal & Categories |
+| Which durations are in use | Goal & Categories, or the title above the ring |
+| Lengths, breaks with no time limit, starting without asking, extra time, pausing when you're away | Settings > Timer |
 | Commitment mode (no pausing, skipping or quitting) | Settings > Timer |
 | The ring and its volume, full-screen breaks, rain or ticking while you work | Settings > Alerts & Sound |
 | Block apps and websites during focus | Settings > Blocking |
-| Categories, each with its own lengths if you want | Settings > Categories |
+| Categories, each with its own lengths if you want | Goal & Categories |
 | Save sessions to Apple Calendar | Settings > Calendar |
 | Do Not Disturb during focus, your own shortcuts and scripts | Settings > Automation |
 | Slack status | Settings > Slack |
 | Keyboard shortcuts that work in any app | Settings > Keyboard |
 | Sync through iCloud Drive, export, restore, delete | Settings > Data & Sync |
-| Add a session you did away from the Mac | History, the + button |
+| Add a session or break you didn't time | History, the + button |
 | Change or delete a session | History, double-click or right-click it |
+| Change or delete a break | Day, click or right-click it |
 | Widgets | Right-click the desktop > Edit Widgets > Stint |
 | Control Center switch | Control Center > Edit Controls > Stint |
 | Change the timer with a Mac Focus mode | System Settings > Focus > pick a Focus > Add Filter > Stint |
@@ -115,12 +133,13 @@ Links work from Raycast, Alfred, the Terminal or a web page:
 ```
 stint://start?minutes=50&title=Write&category=Work
 stint://break?minutes=10
+stint://break?minutes=0      (no time limit)
 stint://pause   stint://resume   stint://toggle
 stint://skip    stint://stop     stint://extend?minutes=5
 stint://show/statistics
 ```
 
-Scripts go in the folder that Settings > Automation opens. Name each one after its moment: `focus-start`, `focus-end`, `break-start`, `break-end`, `pause`, `resume` or `stop`, ending in `.sh`, `.scpt` or `.applescript`. A script receives the title, the category and the length in minutes.
+Scripts go in the folder that Settings > Automation opens. Name each one after its moment: `focus-start`, `focus-end`, `break-start`, `break-end`, `pause`, `resume` or `stop`, ending in `.sh`, `.scpt` or `.applescript`. A script receives the title, the category and the length in minutes, which is 0 with no time limit.
 
 ## Your data
 
@@ -136,12 +155,12 @@ Restoring a backup brings back what's missing, including sessions you deleted si
 
 ## What it uses
 
-Measured on an Apple M1 with macOS 27.3 and the timer running. The app takes 3.3 MB on disk.
+Measured on an Apple M1 with macOS 27.3 and the timer running. The app takes 3.6 MB on disk.
 
 | State | CPU | Memory |
 | --- | --- | --- |
-| Menu bar only, ring or minutes | about 0.01% | 10 to 13 MB |
-| Menu bar only, showing seconds | 2 to 3% | 13 MB |
+| Menu bar only, ring or minutes | about 0.02% | 10 to 13 MB |
+| Menu bar only, showing seconds | 2 to 3% | 11 to 13 MB |
 | Time is up and it rings | 9% for a few seconds, then about 1.3% | 17 MB |
 | Popup with the running time | under 1% | 17 MB |
 | Timer window in view | about 0.5% | 37 MB |
@@ -169,6 +188,8 @@ The app ends up in `build/Build/Products/Release/Stint.app`. Quit Stint before y
 
 This needs no Apple account: the app is then signed for your Mac only. To sign with your own team, copy `Config/Signing.example.xcconfig` to `Config/Signing.xcconfig` and put in your team ID. Git ignores that file.
 
+To make the disk image for a release, run `Tools/make-dmg.sh`. It builds the last commit from a clean copy, without your signing team, stops if it finds your name, email or home folder in the app, and puts `Stint-<version>.dmg` in `build`.
+
 The photos above are taken by the app itself, from a debug build and with sample sessions:
 
 ```bash
@@ -182,6 +203,7 @@ open -n -g path/to/debug/Stint.app --args -dataDirectory /tmp/stint-data -snapsh
 | `StintWidgets` | The widgets and the Control Center switch. |
 | `Shared` | The few things both of them need. |
 | `StintTests` | The tests. |
+| `Tools` | The script that makes the disk image, and the picture in its window. |
 | `Config` | Version number, build settings and signing. |
 | `Images` | The photos in this file. |
 
