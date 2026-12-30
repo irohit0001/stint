@@ -133,6 +133,7 @@ struct DayLogView: View {
         }
         .padding(16)
         .frame(width: 330)
+        .background { Rectangle().fill(.background.opacity(0.72)).ignoresSafeArea() }      // the blue button behind it would shine through
         .looksActiveInTests()
     }
 
