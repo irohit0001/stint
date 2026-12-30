@@ -148,6 +148,10 @@ struct TimerSettings: View {
                     ForEach([2, 5, 10, 15], id: \.self) { Text("Every \($0) minutes").tag($0) }
                 }
                 Toggle("Start breaks without asking", isOn: $settings.prefs.startsBreaks)
+                Toggle(isOn: $settings.prefs.countsBreaksUp) {
+                    Text("Time breaks with the stopwatch")
+                    Text("Breaks have no set length. Stint logs them until you're back, and doesn't ring.")
+                }
                 Toggle(isOn: $settings.prefs.startsFocus) {
                     Text("Start the next focus session without asking")
                     Text("Only if you're at your Mac. Otherwise it waits for you.")
@@ -203,7 +207,7 @@ struct AlertSettings: View {
                 Toggle("Tell me 2 minutes before focus ends", isOn: $settings.prefs.warnsBeforeEnd)
                 Toggle(isOn: $settings.prefs.fullScreenBreak) {
                     Text("Fill the screen during breaks")
-                    Text("Helps you step away. You can hide it or skip the break.")
+                    Text("Helps you step away. You can hide it or skip the break. Not for breaks timed with the stopwatch.")
                 }
                 Toggle("Ask how each session went", isOn: $settings.prefs.asksForReflection)
             }

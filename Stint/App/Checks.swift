@@ -119,26 +119,35 @@ enum Checks {
 
     static func run(writingTo file: URL) {
         Task {
+            // In parts that don't need each other, so that they can run side by side.
+            let part = UserDefaults.standard.string(forKey: "part")
             do {
-                try await intents()
-                links()
-                try await scripts()
-                try await sync()
-                try await appBlocking()
-                await browserEvents()
-                try await siteBlocking()
-                hotKeys()
-                try await panel()
-                try await popup()
-                midnight()
-                try await mouse()
-                try await note()
-                await sound()
-                tones()
-                places()
-                try await slack()
-                check("The screen isn't locked", !Machine.isLocked)
-                await doNotDisturb()
+                if part == nil || part == "system" {
+                    try await intents()
+                    links()
+                    try await scripts()
+                    try await sync()
+                    hotKeys()
+                    midnight()
+                    await sound()
+                    tones()
+                    places()
+                    try await slack()
+                    check("The screen isn't locked", !Machine.isLocked)
+                    await doNotDisturb()
+                }
+                if part == nil || part == "blocking" {
+                    try await appBlocking()
+                    await browserEvents()
+                    try await siteBlocking()
+                }
+                if part == nil || part == "windows" {
+                    try await panel()
+                    try await popup()
+                    try await stopwatch()
+                    try await mouse()
+                    try await note()
+                }
             } catch { check("ran to the end", false, error) }
             try? lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
             exit(0)
@@ -579,7 +588,9 @@ enum Checks {
         func send(_ kind: NSEvent.EventType, _ x: Double, _ y: Double) async throws { try await Self.send(kind, x, y, to: window) }
         func click(_ x: Double, _ y: Double, times: Int = 1) async throws { try await Self.click(x, y, times: times, in: window) }
         /// Where a minute mark sits on the ring.
-        func mark(_ minutes: Double) -> (Double, Double) { (152 + 96.5 * sin(minutes / 30 * .pi), 155.5 - 96.5 * cos(minutes / 30 * .pi)) }
+        func mark(_ minutes: Double) -> (Double, Double) { (152 + 96.5 * sin(minutes / 30 * .pi), 155.5 + mode - 96.5 * cos(minutes / 30 * .pi)) }
+        /// The choice between timer and stopwatch, which moves everything below it down until the timer starts.
+        let mode = 38.0
 
         try await send(.leftMouseDown, mark(25).0, mark(25).1)
         for minutes in stride(from: 26.0, through: 40, by: 2) { try await send(.leftMouseDragged, mark(minutes).0, mark(minutes).1) }
@@ -596,9 +607,9 @@ enum Checks {
         try await send(.leftMouseUp, mark(-15).0, mark(-15).1)
         check("and back again", focus.engine.planned == 45 * 60, focus.engine.planned / 60)
 
-        try await click(152, 155)
+        try await click(152, 155 + mode)
         check("A click in the middle of the dial changes nothing", focus.engine.planned == 45 * 60 && focus.engine.status == .idle, focus.engine)
-        try await click(152, 340)
+        try await click(152, 340 + mode)
         check("Clicking the main button starts", focus.engine.status == .running, focus.engine.status)
         try await click(152, 340)
         check("and pauses", focus.engine.status == .paused, focus.engine.status)
@@ -606,7 +617,7 @@ enum Checks {
         check("The button on the right moves on to the break", focus.engine.phase.isBreak && focus.engine.status == .running, focus.engine)
         focus.discard()
         try await Task.sleep(for: .milliseconds(250))
-        try await click(152, 340, times: 2)
+        try await click(152, 340 + mode, times: 2)
         check("A double-click on the main button counts once", focus.engine.status == .running, focus.engine.status)
         try await click(152, -3)
         check("A click beside the glass closes the panel", model.statusItem.panelForSnapshot == nil)
@@ -763,7 +774,7 @@ enum Checks {
             let put = glass()
             alerts.open()
             try await Task.sleep(for: .seconds(1))
-            check("Opened in a corner, the card is all on the screen", glass().width == 340 && area.contains(glass()), (put, glass()))
+            check("Opened in a corner, the card is all on the screen", glass().width == 356 && area.contains(glass()), (put, glass()))
             focus.keepGoing()
             try await Task.sleep(for: .seconds(1.2))
             check("and the pill goes back to that corner", abs(glass().midX - put.midX) <= 1 && glass().maxY == put.maxY && glass().width < 160, (put, glass()))
@@ -803,6 +814,52 @@ enum Checks {
         check("and plays on when time is added", model.ambience.isPlaying)
         focus.discard()
         model.settings.prefs.ambience = .none
+    }
+
+    /// A stopwatch logs, and keeps out of the way while it does.
+    private static func stopwatch() async throws {
+        let focus = model.focus, alerts = model.alerts
+        func settle() async throws { try await Task.sleep(for: .milliseconds(500)) }
+        focus.discard()
+        focus.dismissReflection()
+        try await settle()
+        model.settings.prefs.fullScreenBreak = true
+        let before = model.history.sessions(focusOnly: false).count(where: \.isStopwatch)
+        Paths.clockOffset = -42 * 60
+        model.perform(.openBreak)
+        Paths.clockOffset = 0
+        focus.systemDidWake()
+        try await settle()
+        check("A break with the stopwatch goes on for 42 minutes without a word", focus.engine.status == .running && focus.engine.isStopwatch && alerts.card == nil && alerts.popup.windowForSnapshot == nil
+              && !alerts.ringer.isRinging && model.breakScreen.windowForSnapshot == nil, (focus.engine, alerts.card as Any))
+        check("and lets the Mac sleep", alerts.awake == nil)
+        await refuses("It has no end to put off") { _ = try await AddTime().perform() }
+        let state = try await GetTimer().perform().value
+        check("Shortcuts can read it", state?.phase == "Break" && state?.minutesSoFar == 42 && state?.minutesLeft == 0 && state?.endsAt == nil, state as Any)
+        AppLink.perform(.setRunning(false))
+        try await settle()
+        let log = model.history.sessions(focusOnly: false).filter(\.isStopwatch)
+        check("Stopping it writes it down", focus.engine.status == .idle && log.count == before + 1 && log[0].phaseName == "Break" && abs(log[0].active - 42 * 60) < 2, log)
+        check("and says so without ringing", alerts.card == .logged("42m break logged", next: "\(DurationFormat.short(model.history.sessions(from: Calendar.current.startOfDay(for: .now)).reduce(0) { $0 + $1.active })) of focus today") && !alerts.ringer.isRinging, alerts.card as Any)
+
+        focus.start(.shortBreak)
+        try await settle()
+        check("A timed break fills the screen, if set that way", model.breakScreen.windowForSnapshot != nil && alerts.awake != nil)
+        focus.useStopwatch(true)
+        try await settle()
+        check("which ends when it becomes a stopwatch", focus.engine.isStopwatch && model.breakScreen.windowForSnapshot == nil && alerts.awake == nil)
+        focus.discard()
+        model.settings.prefs.fullScreenBreak = false
+
+        let rest = StartBreak(); rest.isOpen = true
+        _ = try await rest.perform()
+        check("Start Break with the stopwatch", focus.engine.isStopwatch && focus.engine.phase == .shortBreak && focus.engine.status == .running, focus.engine)
+        model.open(URL(string: "stint://start?minutes=0&title=Read")!)
+        check("stint://start?minutes=0", focus.engine.isStopwatch && focus.engine.phase == .focus && focus.title == "Read", focus.engine)
+        AppLink.perform(.toggle)
+        check("Focus on the stopwatch can pause", focus.engine.status == .paused, focus.engine)
+        focus.discard()
+        focus.title = ""
     }
 
     /// Where the popup goes, for menu bar items in odd places and after someone dragged it into a corner.

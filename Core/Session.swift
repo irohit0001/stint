@@ -40,6 +40,10 @@ nonisolated struct Session: Identifiable, Codable, Hashable, Sendable {
     var device: String
     var deleted = false
 
+    /// Timed with the stopwatch: it had no planned length.
+    var isStopwatch: Bool { planned == TimerEngine.noEnd }
+    var phaseName: String { phase.name(isStopwatch: isStopwatch) }
+
     /// When it was actually worked on: from start to end, without the pauses of at least this length.
     func stretches(withoutPausesOf shortest: TimeInterval = 0) -> [DateInterval] {
         var result: [DateInterval] = [], cursor = start

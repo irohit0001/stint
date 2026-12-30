@@ -30,7 +30,7 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
 
     private(set) var phase: Phase = .focus
     private(set) var status: Status = .idle
-    /// Planned length, including any time added or taken away since the start.
+    /// Planned length, including any time added or taken away since the start. 0 for a stopwatch.
     private(set) var planned: TimeInterval
     private(set) var startedAt: Date?
     private(set) var endsAt: Date?
@@ -41,6 +41,8 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
     private(set) var finishedInCycle = 0
     private var frozenRemaining: TimeInterval?
 
+    /// The planned length of a stopwatch.
+    static let noEnd: TimeInterval = 0
     static let shortest: TimeInterval = 60
     static let longest: TimeInterval = 180 * 60
     /// Whoever ends a session within two minutes of a pause this long only came back to say it was over.
@@ -53,10 +55,14 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
 
     var isActive: Bool { status != .idle }
 
+    /// Counts up until the user stops it. Without a planned end it never runs out, so it never rings either.
+    var isStopwatch: Bool { planned == Self.noEnd }
+    var phaseName: String { phase.name(isStopwatch: isStopwatch) }
+
     func remaining(at now: Date) -> TimeInterval {
         switch status {
         case .idle: planned
-        case .running: max(0, endsAt!.timeIntervalSince(now))
+        case .running: max(0, endsAt?.timeIntervalSince(now) ?? 0)
         case .paused: frozenRemaining ?? 0
         case .overtime: 0
         }
@@ -68,12 +74,27 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
     }
 
     func elapsed(at now: Date) -> TimeInterval {
-        status == .idle ? 0 : max(0, planned - remaining(at: now)) + overtime(at: now)
+        guard let startedAt else { return 0 }
+        guard isStopwatch else { return max(0, planned - remaining(at: now)) + overtime(at: now) }
+        let end = status == .paused ? pauses.last?.start ?? now : now
+        return max(0, end.timeIntervalSince(startedAt) - pauses.reduce(0) { $0 + $1.duration })
+    }
+
+    /// While it counts, a moment at which the clock shows whole seconds: its end, or for a stopwatch its start, moved along by its pauses.
+    var beat: Date? {
+        guard status == .running || status == .overtime else { return nil }
+        return endsAt ?? startedAt.map { pauses.reduce($0) { $0 + $1.duration } }
     }
 
     /// 0 at the start, 1 at the planned end.
     func progress(at now: Date) -> Double {
         planned > 0 ? min(1, max(0, 1 - remaining(at: now) / planned)) : 0
+    }
+
+    /// What the clock shows: the time left, the time past the end, or the time so far on a stopwatch.
+    func clock(at now: Date) -> String {
+        if isStopwatch { return DurationFormat.clock(elapsed(at: now).rounded(.down)) }
+        return status == .overtime ? DurationFormat.over(overtime(at: now)) : DurationFormat.clock(remaining(at: now))
     }
 
     // MARK: Changing
@@ -90,7 +111,7 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
         guard status == .idle else { return }
         status = .running
         startedAt = now
-        endsAt = now + planned
+        endsAt = isStopwatch ? nil : now + planned
     }
 
     mutating func pause(at now: Date) {
@@ -104,7 +125,7 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
     mutating func resume(at now: Date) {
         guard status == .paused else { return }
         pauses[pauses.count - 1].end = now
-        endsAt = now + (frozenRemaining ?? 0)
+        endsAt = isStopwatch ? nil : now + (frozenRemaining ?? 0)
         frozenRemaining = nil
         status = .running
     }
@@ -112,13 +133,25 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
     /// As if it had never been paused.
     mutating func undoPause() {
         guard status == .paused, let since = pauses.popLast()?.start else { return }
-        endsAt = since + (frozenRemaining ?? 0)
+        endsAt = isStopwatch ? nil : since + (frozenRemaining ?? 0)
         frozenRemaining = nil
         status = .running
     }
 
-    /// Moves the end so that `seconds` are left. Time already worked is kept.
+    /// Takes the end away and goes on as a stopwatch, from the time so far.
+    mutating func removeEnd(at now: Date, countingOvertime: Bool = true) {
+        guard !isStopwatch else { return }
+        comeBack(at: now)
+        if status == .overtime, !countingOvertime, now > endsAt! { pauses.append(Pause(start: endsAt!, end: now)) }
+        planned = Self.noEnd
+        endsAt = nil
+        frozenRemaining = nil
+        if status == .overtime { status = .running }
+    }
+
+    /// Moves the end so that `seconds` are left. Time already worked is kept. A stopwatch has no end to move.
     mutating func setRemaining(_ seconds: TimeInterval, at now: Date, countingOvertime: Bool = true) {
+        guard !isStopwatch else { return }
         let left = min(Self.longest, max(0, seconds))
         switch status {
         case .idle:
@@ -175,7 +208,7 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
         _ = reachEnd(at: now)
 
         let extra = countingOvertime ? overtime(at: now) : 0
-        var active = max(0, planned - remaining(at: now)) + extra
+        var active = isStopwatch ? elapsed(at: now) : max(0, planned - remaining(at: now)) + extra
         let completed = remaining(at: now) <= 0.5
         var closedPauses = pauses
         var end = switch status {
@@ -197,13 +230,18 @@ nonisolated struct TimerEngine: Codable, Equatable, Sendable {
             phase: phase, start: startedAt, end: end, active: active, planned: planned,
             completed: completed, pauses: closedPauses)
 
+        // Without a planned end, a session is a full one from the usual length on.
+        let isFull = isStopwatch ? active >= preset.duration(of: .focus) : completed
         var next = Phase.focus
         switch phase {
-        case .focus where keepsCycle || completed:
+        case .focus where keepsCycle || isFull:
             finishedInCycle += 1
             next = finishedInCycle >= preset.sessionsPerCycle ? .longBreak : .shortBreak
-        case .focus, .shortBreak:
+        case .focus:
             break
+        case .shortBreak:
+            // The same goes for a long break.
+            if isStopwatch, active >= preset.duration(of: .longBreak) { finishedInCycle = 0 }
         case .longBreak:
             finishedInCycle = 0
         }

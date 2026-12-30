@@ -6,6 +6,9 @@ nonisolated enum Phase: String, Codable, Sendable, CaseIterable, Hashable {
 
     var isBreak: Bool { self != .focus }
 
+    /// Without a planned length, a break is neither short nor long.
+    func name(isStopwatch: Bool) -> String { isStopwatch && isBreak ? "Break" : name }
+
     var name: String {
         switch self {
         case .focus: "Focus"

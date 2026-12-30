@@ -81,15 +81,14 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
     private func refresh() {
         draw()
         let engine = focus.engine
-        let counting = engine.status == .running || engine.status == .overtime
-        guard counting, !screenIsOff, let end = engine.endsAt else { return stopTicking() }
+        guard !screenIsOff, let beat = engine.beat, !(engine.isStopwatch && settings.prefs.menuBarStyle == .icon) else { return stopTicking() }
         let step: TimeInterval = switch settings.prefs.menuBarStyle {
         case .seconds: 1
         case .minutes: 60
         case .icon: max(1, engine.planned / Double(Self.steps))
         }
         // Tick right after the moment the display changes.
-        let left = end.timeIntervalSinceNow
+        let left = beat.timeIntervalSinceNow
         let untilChange = left > 0 ? left.truncatingRemainder(dividingBy: step) : step - (-left).truncatingRemainder(dividingBy: step)
         stopTicking()
         let timer = DispatchSource.makeTimerSource(flags: step == 1 ? .strict : [], queue: .main)
@@ -115,11 +114,13 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         case .idle: "timer"
         case .paused: "pause.circle"
         case .overtime: "bell"
-        case .running: engine.phase == .focus ? "ring" : "ring.break"
+        case .running: engine.isStopwatch ? "stopwatch" : engine.phase == .focus ? "ring" : "ring.break"
         }
         let step = engine.status == .running ? Int((engine.progress(at: now) * Double(Self.steps)).rounded(.down)) : 0
         let text = switch (engine.status, settings.prefs.menuBarStyle) {
         case (.idle, _), (_, .icon): ""
+        case (_, .minutes) where engine.isStopwatch: "\(Int(engine.elapsed(at: now) / 60))m"
+        case (_, .seconds) where engine.isStopwatch: engine.clock(at: now)
         case (.overtime, .minutes): "+\(Int(engine.overtime(at: now) / 60))m"
         case (.overtime, .seconds): DurationFormat.over(engine.overtime(at: now))
         case (_, .minutes): "\(Int((left / 60).rounded(.up)))m"
@@ -138,6 +139,7 @@ final class StatusItemController: NSObject, NSStatusItemExpandedInterfaceDelegat
         }
         let spoken = switch engine.status {
         case .idle: "Stint, ready"
+        case _ where engine.isStopwatch: "Stint, \(engine.phaseName), \(Int(engine.elapsed(at: now) / 60)) minutes so far"
         case .overtime: "Stint, \(engine.phase.name), \(Int(engine.overtime(at: now) / 60)) minutes over"
         default: "Stint, \(engine.phase.name), \(Int((left / 60).rounded(.up))) minutes left"
         }

@@ -69,8 +69,11 @@ struct TimerButtons: View {
     var body: some View {
         let engine = focus.engine, colors = engine.buttonTint(model.history.category(focus.categoryID)).asButton(scheme)
         HStack(spacing: 14) {
-            side("stop.fill", "Stop and save") { focus.stop() }
-                .disabled(!engine.isActive || !focus.canInterrupt)
+            // Where the main button stops a break, this one pauses it.
+            if focus.endsOnToggle { side("pause.fill", "Pause") { focus.pause() } } else {
+                side("stop.fill", "Stop and save") { focus.stop() }
+                    .disabled(!engine.isActive || !focus.canInterrupt)
+            }
             Button(action: once { focus.toggle() }) {
                 Text(mainTitle).font(.body.weight(.semibold)).foregroundStyle(colors.label).frame(maxWidth: .infinity).frame(height: 24)
             }
@@ -84,7 +87,7 @@ struct TimerButtons: View {
     private var mainTitle: String {
         switch focus.engine.status {
         case .idle: focus.engine.phase == .focus ? "Start Focus" : "Start Break"
-        case .running: focus.canInterrupt ? "Pause" : "Committed"
+        case .running: focus.endsOnToggle ? "End Break" : focus.canInterrupt ? "Pause" : "Committed"
         case .paused: "Resume"
         case .overtime: focus.engine.phase == .focus ? "Start Break" : "Start Focus"
         }

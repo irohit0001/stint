@@ -68,7 +68,8 @@ struct TimerPage: View {
                         PhaseMenu()
                         CycleDots(focus: focus, total: model.settings.prefs.preset.sessionsPerCycle, tint: tint)
                     }
-                    Dial(focus: focus, tint: tint, size: min(320, max(220, area.size.height - 320)))
+                    if engine.status == .idle { ModePicker(focus: focus).frame(width: 220) }
+                    Dial(focus: focus, tint: tint, size: min(320, max(220, area.size.height - 360)))
                     VStack(spacing: 16) {
                         if engine.phase == .focus { TaskField(focus: focus, history: model.history) }
                         TimerButtons(focus: focus)
@@ -85,9 +86,12 @@ struct TimerPage: View {
         .navigationTitle("Timer")
         .toolbar {
             ToolbarItemGroup {
-                Button("Add 5 Minutes", systemImage: "goforward.5") { focus.extend(minutes: 5) }.disabled(!engine.isActive)
+                Button("Add 5 Minutes", systemImage: "goforward.5") { focus.extend(minutes: 5) }.disabled(!focus.canExtend)
                 Menu("More", systemImage: "ellipsis") {
                     Button("Take a Break Now") { focus.start(.shortBreak) }.disabled(!focus.canInterrupt)
+                    Button("Take a Break with the Stopwatch") { focus.start(.shortBreak, stopwatch: true) }.disabled(!focus.canInterrupt)
+                    Button("Switch to Stopwatch") { focus.useStopwatch(true) }.disabled(!focus.canExtend || !focus.canInterrupt)
+                    Divider()
                     Button("Discard Without Saving") { focus.discard() }.disabled(!engine.isActive || !focus.canInterrupt)
                 }
             }

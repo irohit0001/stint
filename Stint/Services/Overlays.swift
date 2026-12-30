@@ -56,11 +56,12 @@ final class BreakScreen {
         self.focus = focus
         self.settings = settings
         self.history = history
-        focus.observe { [weak self] event in if event != .adjusted { self?.update() } }
+        focus.observe { [weak self] event in if event != .adjusted || focus.engine.isStopwatch { self?.update() } }
     }
 
     private func update() {
-        let wanted = settings.prefs.fullScreenBreak && focus.engine.phase.isBreak && focus.engine.status == .running
+        // A break timed with the stopwatch only gets logged.
+        let wanted = settings.prefs.fullScreenBreak && !focus.engine.isStopwatch && focus.engine.phase.isBreak && focus.engine.status == .running
         if wanted, windows.isEmpty { show() } else if !wanted, !windows.isEmpty { hide() }
     }
 

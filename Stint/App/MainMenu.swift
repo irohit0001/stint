@@ -55,10 +55,12 @@ enum MainMenu {
         [
             item("Start Focus", #selector(AppDelegate.toggleTimer), "\r"),
             item("Add 5 Minutes", #selector(AppDelegate.extendTimer), "="),
+            item("Switch to Stopwatch", #selector(AppDelegate.switchToStopwatch)),
             item("Skip Break", #selector(AppDelegate.skipPhase), "k"),
             item("Stop", #selector(AppDelegate.stopTimer), "."),
             .separator(),
             item("Take a Break Now", #selector(AppDelegate.startBreak), "b"),
+            item("Take a Break with the Stopwatch", #selector(AppDelegate.startOpenBreak), "b", [.command, .shift]),
         ]
     }
 

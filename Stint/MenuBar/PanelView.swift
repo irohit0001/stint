@@ -15,6 +15,7 @@ struct PanelView: View {
                 Spacer()
                 CycleDots(focus: focus, total: model.settings.prefs.preset.sessionsPerCycle, tint: tint)
             }
+            if engine.status == .idle { ModePicker(focus: focus) }
             Dial(focus: focus, tint: tint)
             if engine.phase == .focus { TaskField(focus: focus, history: model.history) }
             TimerButtons(focus: focus)
@@ -27,7 +28,8 @@ struct PanelView: View {
                 corner("gearshape", "Settings") { model.windows.showSettings() }
                 Spacer()
                 Menu {
-                    Button("Add 5 Minutes") { focus.extend(minutes: 5) }.disabled(!engine.isActive)
+                    Button("Add 5 Minutes") { focus.extend(minutes: 5) }.disabled(!focus.canExtend)
+                    Button("Switch to Stopwatch") { focus.useStopwatch(true) }.disabled(!focus.canExtend || !focus.canInterrupt)
                     Button("Discard Without Saving") { focus.discard() }.disabled(!engine.isActive || !focus.canInterrupt)
                     Divider()
                     Button("Quit Stint") { NSApp.terminate(nil) }
@@ -63,8 +65,8 @@ struct PhaseMenu: View {
         let focus = model.focus, engine = focus.engine
         Menu {
             Section("Next up") {
-                ForEach(Phase.allCases, id: \.self) { phase in
-                    Toggle(isOn: Binding { engine.phase == phase } set: { _ in focus.prepare(phase) }) { Label(phase.name, systemImage: phase.symbol) }
+                ForEach(engine.isStopwatch ? [.focus, .shortBreak] : Phase.allCases, id: \.self) { phase in
+                    Toggle(isOn: Binding { engine.phase == phase || engine.isStopwatch && engine.phase.isBreak && phase.isBreak } set: { _ in focus.prepare(phase) }) { Label(phase.name(isStopwatch: engine.isStopwatch), systemImage: phase.symbol) }
                         .disabled(engine.isActive)
                 }
             }
@@ -77,8 +79,22 @@ struct PhaseMenu: View {
                 }
             }
         } label: {
-            Label(engine.phase.name, systemImage: engine.phase.symbol).font(.headline)
+            Label(engine.phaseName, systemImage: engine.phase.symbol).font(.headline)
         }
         .menuStyle(.button).buttonStyle(.plain).fixedSize()
+    }
+}
+
+/// Counts down to an end, or up until the user stops it.
+struct ModePicker: View {
+    let focus: FocusController
+
+    var body: some View {
+        Picker("Count with", selection: Binding { focus.engine.isStopwatch } set: { focus.useStopwatch($0) }) {
+            Text("Timer").tag(false)
+            Text("Stopwatch").tag(true)
+        }
+        .pickerStyle(.segmented).labelsHidden()
+        .help("The stopwatch counts up until you stop it. It never rings.")
     }
 }

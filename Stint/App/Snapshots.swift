@@ -26,6 +26,7 @@ enum Snapshots {
                 NSApp.appearance = NSAppearance(named: mode == "light" ? .aqua : .darkAqua)
                 if wanted == nil || wanted!.contains("panel") { await panels(mode) }
                 if wanted == nil || wanted!.contains("popup") { await popups(mode) }
+                if wanted == nil || wanted!.contains("stopwatch") { await stopwatches(mode) }
                 if wanted == nil || wanted!.contains("main") { await mainPages(mode) }
                 if wanted == nil || wanted!.contains("settings") { await settingsTabs(mode) }
                 if wanted == nil || wanted!.contains("break") { await breakScreen(mode) }
@@ -57,6 +58,35 @@ enum Snapshots {
         model.focus.dismissReflection()
         model.focus.discard()
         model.focus.pick(nil)
+    }
+
+    /// Counting up, in every place that shows it.
+    private static func stopwatches(_ mode: String) async {
+        let focus = model.focus
+        focus.useStopwatch(true)
+        await panel("\(mode)-stopwatch-1-idle")
+        focus.pick(model.history.categories[1].id)
+        for (index, minutes) in [12.4, 83].enumerated() {
+            Paths.clockOffset = -minutes * 60
+            focus.start(.focus, stopwatch: true, title: "Read chapter 4")
+            Paths.clockOffset = 0
+            focus.systemDidWake()
+            await panel("\(mode)-stopwatch-\(index + 2)-focus")
+        }
+        Paths.clockOffset = -31 * 60
+        focus.start(.shortBreak, stopwatch: true)
+        Paths.clockOffset = 0
+        focus.systemDidWake()
+        await panel("\(mode)-stopwatch-4-break")
+        model.windows.showMain(.timer)
+        await shoot(model.windows.windowsForSnapshots.main, "\(mode)-stopwatch-5-page")
+        model.windows.windowsForSnapshots.main?.close()
+        focus.stop()
+        try? await Task.sleep(for: .milliseconds(600))
+        await shootOnPaper(model.alerts.popup.windowForSnapshot, "\(mode)-stopwatch-6-logged")
+        focus.dismissReflection()
+        focus.pick(nil)
+        focus.title = ""
     }
 
     private static func panel(_ name: String) async {

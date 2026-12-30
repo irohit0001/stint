@@ -188,12 +188,23 @@ struct PopupView: View {
                 HStack(spacing: 8) {
                     let main = model.focus.engine.buttonTint(model.history.category(model.focus.categoryID)).asButton(scheme)
                     button(first, fill: main.fill, label: main.label)
+                    if asksForBreak { openBreak }
                     ForEach(words.buttons.dropFirst(), id: \.title) { button($0, fill: .primary.opacity(0.1), label: .primary) }
                 }
             }
         }
         .padding(16)
-        .frame(width: 340)
+        .frame(width: 356)
+    }
+
+    private var asksForBreak: Bool { phase == .focus && (card == .timeUp || card == .over) }
+
+    /// For a break that takes as long as it takes.
+    private var openBreak: some View {
+        Button(action: once { model.focus.start(.shortBreak, stopwatch: true) }) {
+            Image(systemName: "stopwatch").font(.body.weight(.medium)).frame(width: 30, height: 30).background(.primary.opacity(0.1), in: .circle).contentShape(.circle)
+        }
+        .buttonStyle(.plain).help("Start a break with the stopwatch").accessibilityLabel("Start a break with the stopwatch")
     }
 
     private struct Answer {
@@ -213,7 +224,8 @@ struct PopupView: View {
             ])
         case .away:
             let left = DurationFormat.short(max(60, focus.engine.remaining(at: .now)))
-            return ("pause.fill", "Focus is paused", focus.engine.pauses.last.map { "You left at \($0.start.formatted(date: .omitted, time: .shortened)) with \(left) to go" } ?? "\(left) left", [
+            let toGo = focus.engine.isStopwatch ? "" : " with \(left) to go"
+            return ("pause.fill", "Focus is paused", focus.engine.pauses.last.map { "You left at \($0.start.formatted(date: .omitted, time: .shortened))\(toGo)" } ?? "\(left) left", [
                 Answer(title: "Resume") { focus.resume() },
                 Answer(title: "I Was Working") { focus.countTimeAway() },
             ] + (focus.canInterrupt ? [Answer(title: "Stop") { focus.stop() }] : []))

@@ -43,9 +43,10 @@ struct TimerState: TransientAppEntity {
     @Property(title: "Title") var title: String
     @Property(title: "Category") var category: String
     @Property(title: "Minutes Left") var minutesLeft: Int
+    @Property(title: "Minutes So Far") var minutesSoFar: Int
     @Property(title: "Ends At") var endsAt: Date?
 
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(phase), \(state)", subtitle: "\(minutesLeft) minutes left") }
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(phase), \(state)", subtitle: "\(minutesSoFar) minutes so far") }
 
     init() {
         phase = ""
@@ -53,6 +54,7 @@ struct TimerState: TransientAppEntity {
         title = ""
         category = ""
         minutesLeft = 0
+        minutesSoFar = 0
         endsAt = nil
     }
 }
@@ -83,12 +85,13 @@ nonisolated enum Period: String, AppEnum {
 }
 
 nonisolated enum IntentProblem: Error, CustomLocalizedStringResourceConvertible {
-    case committed, notRunning
+    case committed, notRunning, noEnd
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .committed: "Commitment mode is on, so this focus session has to finish first."
         case .notRunning: "The timer isn't running."
+        case .noEnd: "The stopwatch has no end to move."
         }
     }
 }

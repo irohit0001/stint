@@ -4,6 +4,7 @@ import SwiftUI
 struct DayPage: View {
     @Environment(\.appModel) private var model
     @State private var editing: Session?
+    @State private var deleting: Session?
     private let hourHeight: CGFloat = 84
 
     private var day: Date { model.windows.navigation.day }
@@ -62,6 +63,7 @@ struct DayPage: View {
             ToolbarItem { Button("Add Session", systemImage: "plus") { editing = .blank(on: day, device: model.history.device) } }
         }
         .sheet(item: $editing) { SessionEditor(session: $0) }
+        .confirmsDeletion(of: $deleting)
     }
 
     private func move(_ days: Int) { model.windows.navigation.day = Calendar.current.date(byAdding: .day, value: days, to: day) ?? day }
@@ -104,14 +106,25 @@ struct DayPage: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .contextMenu { actions(session) }
             .help("\(name), \(part.start.formatted(date: .omitted, time: .shortened)) to \(part.end.formatted(date: .omitted, time: .shortened))")
         } else {
-            RoundedRectangle(cornerRadius: 4).fill(.primary.opacity(0.06))
-                .background(.background, in: .rect(cornerRadius: 4))
-                .overlay(alignment: .leading) { if part.duration >= 12 * 60 { Text("Break").font(.caption2).foregroundStyle(.secondary).padding(.leading, 9) } }
-                .help("\(session.phase.name), \(length)")
-                .accessibilityLabel("\(session.phase.name), \(length)")
+            Button { editing = session } label: {
+                RoundedRectangle(cornerRadius: 4).fill(.primary.opacity(0.06))
+                    .background(.background, in: .rect(cornerRadius: 4))
+                    .overlay(alignment: .leading) { if part.duration >= 12 * 60 { Text("Break").font(.caption2).foregroundStyle(.secondary).padding(.leading, 9) } }
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .contextMenu { actions(session) }
+            .help("\(session.phaseName), \(length)")
+            .accessibilityLabel("\(session.phaseName), \(length)")
         }
+    }
+
+    @ViewBuilder private func actions(_ session: Session) -> some View {
+        Button("Edit…") { editing = session }
+        Button("Delete…", role: .destructive) { deleting = session }
     }
 
     private func eventBlock(_ event: CalendarBridge.Item) -> some View {

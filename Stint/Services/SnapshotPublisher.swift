@@ -36,7 +36,7 @@ final class SnapshotPublisher {
         let today = calendar.startOfDay(for: now)
         let snapshot = Snapshot(
             phase: engine.phase, status: engine.status, title: focus.title, color: history.category(focus.categoryID)?.color,
-            planned: engine.planned, remaining: engine.remaining(at: now), endsAt: engine.endsAt, day: today,
+            planned: engine.planned, remaining: engine.isStopwatch ? engine.elapsed(at: now).rounded(.down) : engine.remaining(at: now), endsAt: engine.endsAt, since: engine.isStopwatch ? engine.beat : nil, day: today,
             todaySeconds: totals[today] ?? 0, todaySessions: history.sessions(from: today).count,
             goalSeconds: TimeInterval(settings.prefs.dailyGoalMinutes * 60),
             streak: Streak(days: totals.keys, today: now, calendar: calendar).current,

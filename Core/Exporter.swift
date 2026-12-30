@@ -10,9 +10,9 @@ nonisolated enum Exporter {
         let rows = sessions.sorted { $0.start < $1.start }.map { session in
             let paused = session.pauses.reduce(0) { $0 + ($1.end ?? $1.start).timeIntervalSince($1.start) }
             return [
-                session.title, session.categoryID.flatMap { names[$0] } ?? "", session.phase.name, session.completed ? "Yes" : "No",
+                session.title, session.categoryID.flatMap { names[$0] } ?? "", session.phaseName, session.completed ? "Yes" : "No",
                 session.start.formatted(stamp), session.end.formatted(stamp),
-                minutes(session.active), minutes(paused), minutes(session.planned), session.rating?.name ?? "", session.note,
+                minutes(session.active), minutes(paused), session.isStopwatch ? "" : minutes(session.planned), session.rating?.name ?? "", session.note,
             ]
         }
         return ([header] + rows).map { $0.map(field).joined(separator: ",") }.joined(separator: "\r\n") + "\r\n"

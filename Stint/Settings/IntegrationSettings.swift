@@ -83,7 +83,7 @@ struct AutomationSettings: View {
                     try? FileManager.default.createDirectory(at: HookRunner.scriptsFolder, withIntermediateDirectories: true)
                     NSWorkspace.shared.open(HookRunner.scriptsFolder)
                 }
-            } header: { Text("Scripts") } footer: { Text("Name a script after its moment, such as focus-start.scpt or break-start.sh. The moments are \(Hook.allCases.map(\.rawValue).joined(separator: ", ")). Each script is given the title, category and length in minutes.") }
+            } header: { Text("Scripts") } footer: { Text("Name a script after its moment, such as focus-start.scpt or break-start.sh. The moments are \(Hook.allCases.map(\.rawValue).joined(separator: ", ")). Each script is given the title, category and length in minutes, which is 0 for the stopwatch.") }
             Section { Text("stint://start?minutes=50&title=Write").textSelection(.enabled).monospaced() } header: { Text("Links") } footer: { Text("Also stint://break, pause, resume, toggle, skip, stop, extend?minutes=5 and show/statistics. They work from Raycast, Alfred, the Terminal or a web page.") }
             if let problem = model.hookProblem { Section { Label(problem, systemImage: "exclamationmark.triangle") } }
         }

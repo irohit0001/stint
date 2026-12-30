@@ -84,15 +84,11 @@ struct Ticking<Content: View>: View {
     @Environment(\.isInSight) private var isInSight
 
     var body: some View {
-        if isInSight, engine.status == .running || engine.status == .overtime, let end = engine.endsAt {
+        if isInSight, let beat = engine.beat {
             // Lined up with the end, so the digits change exactly when a second is over.
-            TimelineView(.periodic(from: end - 86_400, by: 1)) { content(max($0.date, .now)) }
+            TimelineView(.periodic(from: beat - 86_400, by: 1)) { content(max($0.date, .now)) }
         } else {
             content(.now)
         }
     }
-}
-
-extension TimerEngine {
-    func clock(at now: Date) -> String { status == .overtime ? DurationFormat.over(overtime(at: now)) : DurationFormat.clock(remaining(at: now)) }
 }

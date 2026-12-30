@@ -8,33 +8,36 @@ struct StartFocus: AppIntent {
         Summary("Start focus for \(\.$minutes) minutes") {
             \.$name
             \.$category
+            \.$isOpen
         }
     }
 
     @Parameter(title: "Minutes", inclusiveRange: (1, 180)) var minutes: Int?
     @Parameter(title: "Title") var name: String?
     @Parameter(title: "Category") var category: CategoryEntity?
+    @Parameter(title: "Use the stopwatch", description: "Counts up until you stop it, and never rings.", default: false) var isOpen: Bool
 
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
         let focus = AppModel.ready.focus
         guard focus.canInterrupt else { throw IntentProblem.committed }
-        focus.start(.focus, minutes: minutes, title: name, categoryID: category.map { .some($0.id) })
-        return .result(dialog: "Focus until \(focus.endTime).")
+        focus.start(.focus, minutes: minutes, stopwatch: isOpen, title: name, categoryID: category.map { .some($0.id) })
+        return .result(dialog: "Focus \(focus.endTime).")
     }
 }
 
 struct StartBreak: AppIntent {
     static let title: LocalizedStringResource = "Start Break"
     static let description = IntentDescription("Starts a break, and saves the focus session if one is running. Leave the minutes empty to use your usual length.")
-    static var parameterSummary: some ParameterSummary { Summary("Take a break for \(\.$minutes) minutes") }
+    static var parameterSummary: some ParameterSummary { Summary("Take a break for \(\.$minutes) minutes") { \.$isOpen } }
 
     @Parameter(title: "Minutes", inclusiveRange: (1, 180)) var minutes: Int?
+    @Parameter(title: "Use the stopwatch", description: "Counts up until you stop it, and never rings.", default: false) var isOpen: Bool
 
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
         let focus = AppModel.ready.focus
         guard focus.canInterrupt else { throw IntentProblem.committed }
-        focus.start(.shortBreak, minutes: minutes)
-        return .result(dialog: "Break until \(focus.endTime).")
+        focus.start(.shortBreak, minutes: minutes, stopwatch: isOpen)
+        return .result(dialog: "Break \(focus.endTime).")
     }
 }
 
@@ -47,7 +50,7 @@ struct PauseTimer: AppIntent {
         guard focus.engine.status == .running else { throw IntentProblem.notRunning }
         guard focus.canInterrupt else { throw IntentProblem.committed }
         focus.pause()
-        return .result(dialog: "Paused with \(DurationFormat.short(focus.engine.remaining(at: .now))) left.")
+        return .result(dialog: focus.engine.isStopwatch ? "Paused after \(DurationFormat.short(focus.engine.elapsed(at: .now)))." : "Paused with \(DurationFormat.short(focus.engine.remaining(at: .now))) left.")
     }
 }
 
@@ -59,7 +62,7 @@ struct ResumeTimer: AppIntent {
         let focus = AppModel.ready.focus
         guard focus.engine.status == .paused else { throw IntentProblem.notRunning }
         focus.resume()
-        return .result(dialog: "Back on until \(focus.endTime).")
+        return .result(dialog: "Back on \(focus.endTime).")
     }
 }
 
@@ -86,8 +89,9 @@ struct AddTime: AppIntent {
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
         let focus = AppModel.ready.focus
         guard focus.engine.isActive else { throw IntentProblem.notRunning }
+        guard focus.canExtend else { throw IntentProblem.noEnd }
         focus.extend(minutes: minutes)
-        return .result(dialog: "Now until \(focus.endTime).")
+        return .result(dialog: "Now \(focus.endTime).")
     }
 }
 
@@ -98,7 +102,7 @@ struct GetTimer: AppIntent {
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<TimerState> {
         let model = AppModel.ready, engine = model.focus.engine
         let state = TimerState()
-        state.phase = engine.phase.name
+        state.phase = engine.phaseName
         state.state = switch engine.status {
         case .idle: "Ready"
         case .running: "Running"
@@ -108,6 +112,7 @@ struct GetTimer: AppIntent {
         state.title = model.focus.title
         state.category = model.history.category(model.focus.categoryID)?.name ?? ""
         state.minutesLeft = Int((engine.remaining(at: .now) / 60).rounded(.up))
+        state.minutesSoFar = Int(engine.elapsed(at: .now) / 60)
         state.endsAt = engine.endsAt
         return .result(value: state)
     }
@@ -155,5 +160,5 @@ struct LogSession: AppIntent {
 }
 
 private extension FocusController {
-    var endTime: String { (engine.endsAt ?? .now).formatted(date: .omitted, time: .shortened) }
+    var endTime: String { engine.isStopwatch ? "until you stop it" : "until \((engine.endsAt ?? .now).formatted(date: .omitted, time: .shortened))" }
 }

@@ -34,7 +34,7 @@ nonisolated enum Hook: String, Codable, Sendable, CaseIterable, Hashable {
 }
 
 nonisolated enum HotKeyAction: String, Codable, Sendable, CaseIterable, Hashable {
-    case toggle, skip, stop, extend, panel
+    case toggle, skip, stop, extend, openBreak = "open-break", panel
 
     var name: String {
         switch self {
@@ -42,6 +42,7 @@ nonisolated enum HotKeyAction: String, Codable, Sendable, CaseIterable, Hashable
         case .skip: "Skip to next"
         case .stop: "Stop"
         case .extend: "Add 5 minutes"
+        case .openBreak: "Start a break with the stopwatch"
         case .panel: "Show the timer"
         }
     }
@@ -60,6 +61,8 @@ nonisolated struct Preferences: Codable, Equatable, Sendable {
     var startsFocus = false
     /// Off, a phase is saved at its planned length however long it ran over.
     var countsOvertime = true
+    /// Breaks are timed with the stopwatch: no set length, and no ring at the end.
+    var countsBreaksUp = false
     /// Minutes between "you're over time" reminders. 0 turns them off.
     var overtimeReminder = 5
     var warnsBeforeEnd = false
